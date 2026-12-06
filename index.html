@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ligue Fantôme – Fantasy hockey</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#EEF3F7;--card:#fff;--ink:#1B2A3A;--mut:#5B6B7B;--blue:#1D4E89;--red:#C8102E;--gold:#E0A526;--line:#CBD6E0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#16212C;--card:#1F2E3D;--ink:#E8EEF4;--mut:#9FB0C0;--blue:#7DB3F0;--line:#33465A}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:20px 16px 0;border-bottom:4px solid var(--red)}
+header h1{margin:0;font:800 clamp(30px,7vw,46px)/1 "Barlow Condensed",Impact,sans-serif;letter-spacing:.5px}
+header p{margin:4px 0 14px;opacity:.85}
+.wrap,main{max-width:900px;margin:0 auto}
+main{padding:16px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#fff;opacity:.75;font:600 17px "Barlow Condensed",sans-serif;padding:10px 14px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-4px}
+nav button.on{opacity:1;border-bottom-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+h2{font:800 28px/1.1 "Barlow Condensed",sans-serif;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:14px}
+.n{text-align:right!important;font-variant-numeric:tabular-nums}
+.rank{font:800 26px "Barlow Condensed",sans-serif;color:var(--red)}
+.score{font:800 26px "Barlow Condensed",sans-serif}
+.tag{display:inline-block;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:2px 4px 2px 0;color:var(--mut)}
+.tag b{color:var(--ink)}
+.btn{background:var(--red);color:#fff;border:0;border-radius:6px;padding:7px 14px;font:600 15px Barlow,sans-serif;cursor:pointer}
+.btn.alt{background:none;color:var(--blue);border:1px solid var(--blue)}
+.btn:disabled{background:var(--line);color:var(--mut);cursor:not-allowed}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+input[type=number]{width:84px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--blue);color:#fff;border-radius:8px;padding:14px;margin-bottom:12px}
+.pick strong{font:800 26px/1.1 "Barlow Condensed",sans-serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.grid label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:2px}
+.scroll{overflow-x:auto}
+.muted{color:var(--mut)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.plan .price{font:800 38px/1 "Barlow Condensed",sans-serif}
+.plan ul{padding-left:18px;margin:10px 0 0}
+.plan.hot{border:2px solid var(--gold)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Ligue Fantôme</h1>
+    <p>Fantasy hockey entre amis</p>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"><p class="muted">Chargement de la ligue…</p></main>
+<div id="toast" role="status"></div>
+
+<script type="module">
+/* ====== À MODIFIER : colle ici la configuration de ton projet Firebase ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyC_TqKD8RtIcMKucWCPS0A-ZAHpdBaKMLo",
+  authDomain: "hocket-fantasy.firebaseapp.com",
+  projectId: "hocket-fantasy",
+  appId: "1:909991753728:web:16e3f5b415a521a68540e5"
+};
+// Code du commissaire. Il est visible dans le code de la page : il évite les
+// clics par erreur, pas la triche.
+const ADMIN_PIN = "1234";
+// Option : colle ici tout le contenu de projections.json pour l’intégrer au code.
+// Laisse null pour que le site lise le fichier projections.json placé à côté de index.html.
+const EMBEDDED = null;
+/* ========================================================================== */
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getFirestore,doc,onSnapshot,setDoc,updateDoc,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const POS={C:"Centre",A:"Ailier",D:"Défenseur",G:"Gardien"}, CAP={C:2,A:2,D:2,G:1}, TEAMS=8, ROUNDS=7;
+const DEF_SC={G:3,A:2,S:.4,W:4,V:.2,GA:-1};
+let ref=null,db=null,S=null,tab="classement",flt="ALL",q="",busy=false,P=[],srcLabel="";
+let isAdmin=false;try{isAdmin=localStorage.getItem("lf-admin")==="1"}catch(e){}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace(".",",");
+const teamOf=n=>{const r=Math.floor(n/TEAMS),k=n%TEAMS;return r%2?TEAMS-1-k:k};
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+function say(t){document.getElementById("app").innerHTML='<p class="muted">'+esc(t)+'</p>'}
+
+const sc=()=>({...DEF_SC,...(S.sc||{})});
+const val=(p,a,b,c)=>{const k=sc();return p.p==="G"?a*k.W+b*k.V+c*k.GA:a*k.G+b*k.A+c*k.S};
+const pts=p=>p.fs!=null?p.fs:val(p,p.a,p.b,p.c), proj=p=>p.fr!=null?p.fr:val(p,p.ra||0,p.rb||0,p.rc||0);
+const ownerMap=()=>{const o={};S.picks.forEach((id,n)=>o[id]=teamOf(n));return o};
+const roster=t=>{const o=ownerMap();return P.filter(p=>o[p.id]===t)};
+const sum=(ps,f)=>ps.reduce((s,p)=>s+f(p),0);
+
+function demoPlayers(){
+  const FN=["Alex","Marc","Jean","Luc","Hugo","Théo","Nico","Sam","Félix","Rémi","Olivier","Yan","Émile","Tom","Éric","Vlad","Jonas","Kyle","Max","Dani"];
+  const LN=["Tremblay","Gagnon","Roy","Côté","Bouchard","Gauthier","Morin","Lavoie","Fortin","Gagné","Ouellet","Pelletier","Bélanger","Lévesque","Bergeron","Leclerc","Paquette","Nadeau","Simard","Girard"];
+  let seed=7;const r=m=>Math.floor((seed=(seed*16807)%2147483647)/2147483647*m);
+  const out=[];let i=0;
+  [["C",18],["A",18],["D",18],["G",12]].forEach(([p,n])=>{for(let k=0;k<n;k++,i++){
+    let a,b,c;
+    if(p==="G"){a=10+r(25);b=700+r(900);c=60+r(80)}
+    else{const d=p==="D";a=d?2+r(10):8+r(24);b=d?10+r(30):(p==="C"?15+r(35):10+r(28));c=(d?50:80)+r(190)}
+    out.push({id:String(i),n:FN[i%20]+" "+LN[(i*3+Math.floor(i/20))%20],p,t:"DÉM",a,b,c,ra:Math.round(a*1.2),rb:Math.round(b*1.2),rc:Math.round(c*1.2)})}});
+  return out;
+}
+
+/* ---------- Actions ---------- */
+async function guard(fn,msg){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(msg+(e&&e.message?" ("+e.message+")":""))}finally{busy=false;render()}}
+
+window.createLeague=()=>guard(()=>setDoc(ref,{names:["Les Castors","Les Harfangs","Les Glaçons","Les Zambonis","Les Rondelles","Les Bouleaux","Les Tuques","Les Patineurs"],picks:[],sc:DEF_SC,updatedAt:new Date().toISOString()}),"Création impossible");
+
+window.draft=id=>guard(()=>runTransaction(db,async tx=>{
+  const cur=(await tx.get(ref)).data(),n=cur.picks.length;
+  if(n>=TEAMS*ROUNDS||cur.picks.includes(id))throw new Error("joueur non disponible");
+  const p=P.find(x=>x.id===id),t=teamOf(n),mine=new Set(cur.picks.filter((_,k)=>teamOf(k)===t));
+  if(P.filter(x=>mine.has(x.id)&&x.p===p.p).length>=CAP[p.p])throw new Error("poste complet");
+  tx.update(ref,{picks:[...cur.picks,id]});
+}),"Choix impossible");
+
+window.undo=()=>guard(()=>runTransaction(db,async tx=>{const cur=(await tx.get(ref)).data();tx.update(ref,{picks:cur.picks.slice(0,-1)})}),"Annulation impossible");
+window.setName=(t,v)=>{const names=[...S.names];names[t]=v.trim().slice(0,24)||("Équipe "+(t+1));updateDoc(ref,{names}).catch(()=>toast("Nom non enregistré."))};
+window.setSc=(k,v)=>updateDoc(ref,{["sc."+k]:parseFloat(v)||0}).catch(()=>toast("Pointage non enregistré."));
+window.resetDraft=()=>{if(confirm("Effacer tous les choix du repêchage ?"))guard(()=>updateDoc(ref,{picks:[]}),"Échec")};
+window.unlock=v=>{if(v===ADMIN_PIN){isAdmin=true;try{localStorage.setItem("lf-admin","1")}catch(e){}render()}else toast("Code incorrect.")};
+window.lock=()=>{isAdmin=false;history.replaceState(null,"",location.pathname+location.search);try{localStorage.removeItem("lf-admin")}catch(e){}render()};
+window.go=k=>{tab=k;render();scrollTo(0,0)};
+window.setFlt=v=>{flt=v;render()};
+window.setQ=v=>{q=v;render()};
+
+/* ---------- Vues ---------- */
+function pinBox(){return'<div class="row"><input id="pin" type="password" placeholder="Code du commissaire" aria-label="Code du commissaire"><button class="btn alt" onclick="unlock(document.getElementById(\'pin\').value)">Débloquer</button></div>'}
+
+function vClassement(){
+  const rows=S.names.map((nm,t)=>{const ro=roster(t);return{nm,ro,s:sum(ro,pts),pr:sum(ro,pts)+sum(ro,proj)}}).sort((a,b)=>b.s-a.s);
+  return'<h2>Classement</h2>'+rows.map((x,k)=>
+   '<div class="card"><div class="row" style="margin:0 0 6px;justify-content:space-between"><div><span class="rank">'+(k+1)+'</span> <strong>'+esc(x.nm)+'</strong></div><div class="n"><span class="score">'+fmt(x.s)+' pts</span><br><span class="muted">projeté en fin de saison : '+fmt(x.pr)+'</span></div></div>'+
+   (x.ro.length?x.ro.sort((a,b)=>"CADG".indexOf(a.p)-"CADG".indexOf(b.p)).map(p=>'<span class="tag">'+p.p+' <b>'+esc(p.n)+'</b> '+fmt(pts(p))+'</span>').join(''):'<span class="muted">Aucun joueur repêché. Va dans l’onglet Repêchage.</span>')+'</div>').join('')+
+   '<p class="muted">Source des données : '+esc(srcLabel)+'.</p>';
+}
+
+function vRepechage(){
+  const n=S.picks.length,done=n>=TEAMS*ROUNDS,t=teamOf(n),o=ownerMap();
+  let h='<h2>Repêchage</h2>'+(done?'<div class="pick"><strong>Repêchage terminé</strong></div>':
+   '<div class="pick"><div>Choix '+(n+1)+' sur '+TEAMS*ROUNDS+' · ronde '+(Math.floor(n/TEAMS)+1)+'<br><strong>'+esc(S.names[t])+'</strong> est au choix</div><button class="btn alt" style="color:#fff;border-color:#fff" onclick="undo()" '+(n&&!busy?'':'disabled')+'>Annuler le dernier choix</button></div>');
+  const have={};if(!done)roster(t).forEach(p=>have[p.p]=(have[p.p]||0)+1);
+  h+='<div class="row"><label>Poste <select onchange="setFlt(this.value)"><option value="ALL">Tous</option>'+Object.keys(POS).map(k=>'<option value="'+k+'"'+(flt===k?' selected':'')+'>'+POS[k]+'</option>').join('')+'</select></label><span class="muted">Alignement : 2 centres, 2 ailiers, 2 défenseurs, 1 gardien</span></div>';
+  const list=P.filter(p=>o[p.id]===undefined&&(flt==="ALL"||p.p===flt)).sort((a,b)=>proj(b)-proj(a));
+  h+='<div class="card scroll"><table><tr><th>Joueur</th><th>Poste</th><th class="n">Points</th><th class="n">Projetés</th><th></th></tr>'+
+   list.map(p=>{const full=!done&&(have[p.p]||0)>=CAP[p.p];return'<tr><td>'+esc(p.n)+' <span class="muted">'+esc(p.t)+'</span></td><td>'+POS[p.p]+'</td><td class="n">'+fmt(pts(p))+'</td><td class="n">'+fmt(proj(p))+'</td><td class="n"><button class="btn" '+(done||full||busy?'disabled':'')+' onclick="draft(\''+esc(p.id)+'\')">'+(full?'Poste complet':'Repêcher')+'</button></td></tr>'}).join('')+'</table></div>';
+  return h;
+}
+
+function vStats(){
+  const dis=isAdmin?'':' disabled';
+  const inp=(p,f)=>'<td class="n">'+p[f]+'</td>';
+  const all=P.filter(p=>!q||p.n.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>pts(b)-pts(a));
+  const part=(g,head)=>{const l=all.filter(p=>(p.p==="G")===g).slice(0,60);return'<div class="card scroll"><table><tr><th>'+head[0]+'</th><th class="n">'+head[1]+'</th><th class="n">'+head[2]+'</th><th class="n">'+head[3]+'</th><th class="n">Points</th></tr>'+(l.map(p=>'<tr><td>'+esc(p.n)+' <span class="muted">'+p.p+'</span></td>'+inp(p,"a")+inp(p,"b")+inp(p,"c")+'<td class="n">'+fmt(pts(p))+'</td></tr>').join('')||'<tr><td class="muted" colspan="5">Aucun résultat.</td></tr>')+'</table></div>'};
+  return'<h2>Statistiques</h2><p class="muted">'+'Statistiques de la saison ('+esc(srcLabel)+').'+' Les 60 meilleurs de chaque groupe sont affichés ; utilise la recherche pour les autres.</p>'+
+   '<div class="row"><input type="search" placeholder="Rechercher un joueur" value="'+esc(q)+'" aria-label="Rechercher un joueur" onchange="setQ(this.value)"></div>'+
+   part(false,["Joueur","Buts","Passes","Tirs"])+part(true,["Gardien","Victoires","Arrêts","Buts alloués"]);
+}
+
+function vReglages(){
+  const k=sc(),dis=isAdmin?'':' disabled';
+  const f=(key,l)=>'<label>'+l+'<input type="number" step="0.1" value="'+k[key]+'"'+dis+' onchange="setSc(\''+key+'\',this.value)"></label>';
+  return'<h2>Réglages</h2>'+(isAdmin?'':'<p class="muted">Lecture seule. Seul le commissaire peut modifier les réglages.</p>')+
+   '<div class="card"><strong>Pointage</strong><div class="grid" style="margin-top:10px">'+f("G","Par but")+f("A","Par passe")+f("S","Par tir au but")+f("W","Par victoire (gardien)")+f("V","Par arrêt")+f("GA","Par but alloué")+'</div></div>'+
+   '<div class="card"><strong>Noms des équipes</strong><div class="grid" style="margin-top:10px">'+S.names.map((n,t)=>'<label>Équipe '+(t+1)+'<input value="'+esc(n)+'" maxlength="24"'+dis+' onchange="setName('+t+',this.value)"></label>').join('')+'</div></div>';
+}
+
+function vOffres(){
+  return'<h2>Offres</h2><p class="muted">Maquette du modèle d’affaires. Aucun paiement ni publicité réels pour l’instant : la ligue est gratuite et sans revenus.</p><div class="plans">'+
+   '<div class="card plan"><strong>Gratuit</strong><div class="price">0 $</div><ul><li>1 ligue, jusqu’à 8 équipes</li><li>Repêchage et classement</li></ul></div>'+
+   '<div class="card plan hot"><strong>Premium (idée)</strong><div class="price">4,99 $<small class="muted" style="font:400 16px Barlow"> / mois</small></div><ul><li>Ligues illimitées</li><li>Statistiques avancées et échanges</li></ul></div></div>';
+}
+
+function vAdmin(){
+  if(!isAdmin)return'<h2>Administration</h2><div class="card"><p>Accès réservé au commissaire.</p>'+pinBox()+'</div>';
+  return'<h2>Administration</h2><div class="card"><strong>Données des joueurs</strong><p class="muted">Source actuelle : '+esc(srcLabel)+'. Pour mettre à jour les projections, remplace le fichier <code>projections.json</code> dans ton dépôt GitHub (ou colle son contenu dans <code>EMBEDDED</code> dans index.html). Les visiteurs voient la mise à jour après un rechargement de la page.</p></div><div class="row"><button class="btn alt" onclick="resetDraft()">Recommencer le repêchage</button><button class="btn alt" onclick="lock()">Verrouiller</button></div>';
+}
+
+function render(){
+  if(!ref)return;
+  if(!S){
+    document.getElementById("nav").innerHTML='';
+    document.getElementById("app").innerHTML=isAdmin?'<h2>Aucune ligue</h2><div class="card"><p>La ligue n’existe pas encore. Crée-la pour que tes amis puissent commencer.</p><button class="btn" onclick="createLeague()" '+(busy?'disabled':'')+'>Créer la ligue</button></div>':'<h2>Ligue en préparation</h2><div class="card"><p>Le commissaire n’a pas encore créé la ligue.</p>'+(location.hash==="#admin"?pinBox():"")+'</div>';
+    return;
+  }
+  const T=[["classement","Classement"],["repechage","Repêchage"],["stats","Statistiques"],["reglages","Réglages"],["offres","Offres"]];if(isAdmin||location.hash==="#admin")T.push(["admin","Administration"]);if(tab==="admin"&&!T.some(x=>x[0]==="admin"))tab="classement";
+  document.getElementById("nav").innerHTML=T.map(([k,l])=>'<button class="'+(tab===k?'on':'')+'" onclick="go(\''+k+'\')">'+l+'</button>').join('');
+  document.getElementById("app").innerHTML={classement:vClassement,repechage:vRepechage,stats:vStats,reglages:vReglages,offres:vOffres,admin:vAdmin}[tab]();
+}
+
+async function loadPlayers(){
+  let j=EMBEDDED,why="";
+  if(!j){
+    try{
+      const r=await fetch("projections.json",{cache:"no-store"});
+      if(!r.ok)why="fichier introuvable (erreur "+r.status+")";
+      else{const t=await r.text();try{j=JSON.parse(t)}catch(e){why="ce n’est pas du JSON valide, le fichier commence par : "+t.slice(0,40).replace(/\s+/g," ")}}
+    }catch(e){why="lecture impossible ("+e.message+")"}
+  }
+  const all=(j&&j.players)||[];
+  const rows=all.filter(p=>p.id!=null&&p.name&&p.pos&&((p.season&&p.rest)||(p.seasonPoints!=null&&p.projectedRest!=null))).sort((a,b)=>b.projectedRest-a.projectedRest).slice(0,500);
+  if(rows.length){srcLabel="projections du "+((j.generatedAt||"").slice(0,10)||"fichier")+", "+rows.length+" joueurs"+(rows.some(p=>!(p.season&&p.rest))?" (ancien format : les points viennent du fichier, le pointage de Réglages ne les recalcule pas ; relance la dernière version du script pour l’activer)":"");return rows.map(p=>p.season&&p.rest?{id:String(p.id),n:p.name,p:p.pos,t:p.team||"",a:+p.season.a||0,b:+p.season.b||0,c:+p.season.c||0,ra:+p.rest.a||0,rb:+p.rest.b||0,rc:+p.rest.c||0}:{id:String(p.id),n:p.name,p:p.pos,t:p.team||"",a:0,b:0,c:0,ra:0,rb:0,rc:0,fs:+p.seasonPoints||0,fr:+p.projectedRest||0})}
+  if(!why&&j)why=all.length?"le fichier est d’un ancien format (il manque season et rest), relance la dernière version du script":"le fichier ne contient aucun joueur";
+  srcLabel="joueurs fictifs, "+why;return demoPlayers();
+}
+
+/* ---------- Démarrage ---------- */
+(async()=>{
+  if(firebaseConfig.apiKey==="COLLER_ICI"){say("Configuration Firebase manquante : ouvre index.html et remplace les valeurs COLLER_ICI.");return}
+  try{
+    P=await loadPlayers();
+    addEventListener("hashchange",()=>render());
+    const app=initializeApp(firebaseConfig);
+    db=getFirestore(app);
+    await signInAnonymously(getAuth(app));
+    ref=doc(db,"league","main");
+    const timer=setTimeout(()=>toast("Connexion lente, les données peuvent être en retard."),10000);
+    onSnapshot(ref,s=>{clearTimeout(timer);S=s.exists()?s.data():null;render()},e=>{clearTimeout(timer);say("Connexion à la ligue impossible ("+(e.code||"erreur")+"). Vérifie les règles Firestore et l’authentification anonyme.")});
+  }catch(e){say("Impossible de se connecter à Firebase ("+(e.code||e.message)+").")}
+})();
+</script>
+</body>
+</html>
