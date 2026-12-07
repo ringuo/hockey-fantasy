@@ -1,3 +1,5 @@
+# Chaque jour : recalcule projections.json depuis l'API de la LNH et le publie.
+# À placer dans .github/workflows/update-projections.yml
 name: Mise à jour des projections
 on:
   schedule:
@@ -5,8 +7,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# Un seul de ces jobs à la fois (projections et valeurs partagent le même groupe) : évite les conflits d'envoi.
+concurrency:
+  group: mise-a-jour-donnees
+  cancel-in-progress: false
 jobs:
-  update:
+  projections:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,9 +21,16 @@ jobs:
           node-version: 22
       - name: Calculer les projections
         run: node nhl-projections.mjs --out projections.json
-      - name: Enregistrer si le fichier a changé
+      - name: Publier projections.json
         run: |
           git config user.name "projections-bot"
-          git config user.email "bot@users.noreply.github.com"
+          git config user.email "projections-bot@users.noreply.github.com"
           git add projections.json
-          git diff --staged --quiet || (git commit -m "Mise à jour des projections" && git push)
+          if git diff --cached --quiet; then echo "Aucun changement"; exit 0; fi
+          git commit -m "Mise à jour des projections"
+          # Si le dépôt a reçu d'autres changements pendant le calcul, on les intègre puis on réessaie.
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "Envoi refusé (essai $i), nouvelle tentative..."; sleep 5
+          done
+          exit 1
