@@ -159,7 +159,8 @@ var D={
 "Ouvre le site dans ton navigateur":"Open the site in your browser","Tu utilises le navigateur intégré d’une application (Facebook, Messenger, Instagram…). Google et Facebook refusent souvent la connexion à cet endroit. Ouvre ce lien dans Chrome ou Safari (menu ⋮ ou « Partager », puis « Ouvrir dans le navigateur »), ou connecte-toi avec un courriel plus bas.":"You are using an app’s built-in browser (Facebook, Messenger, Instagram…). Google and Facebook often refuse sign-in there. Open this link in Chrome or Safari (⋮ menu or “Share”, then “Open in browser”), or sign in with an email below.","Copier le lien":"Copy link","Copie l’adresse dans la barre du navigateur.":"Copy the address from the browser bar.","Ton navigateur a bloqué la fenêtre de connexion. Autorise les fenêtres pour ce site, ou utilise un courriel.":"Your browser blocked the sign-in window. Allow pop-ups for this site, or use an email.","Ce domaine n’est pas autorisé dans Firebase (Authentication, Paramètres, Domaines autorisés).":"This domain is not authorized in Firebase (Authentication, Settings, Authorized domains).","Ce navigateur ne permet pas la connexion par fenêtre. Ouvre le site dans Chrome ou Safari, ou utilise un courriel.":"This browser does not allow window sign-in. Open the site in Chrome or Safari, or use an email.","Ton navigateur bloque le stockage nécessaire (mode privé ?). Utilise Chrome ou Safari, ou un courriel.":"Your browser blocks the storage needed (private mode?). Use Chrome or Safari, or an email.","Connexion Internet interrompue. Réessaie.":"Internet connection interrupted. Try again.","Ce courriel est déjà utilisé avec une autre méthode (Google, Facebook ou courriel). Utilise la méthode d’origine.":"This email is already used with another method (Google, Facebook or email). Use the original method.","Connexion impossible":"Sign-in failed",
 "Attaquants":"Forwards","Défenseurs":"Defensemen","Gardiens":"Goalies","Total":"Total","Écart":"Gap","Reste projeté":"Projected rest","Final projeté":"Projected final","Touche une équipe pour voir ses joueurs.":"Tap a team to see its players.",
 "Valeurs":"Values","Valeur des joueurs":"Player values","Compare les joueurs, estime un échange et vote pour améliorer les valeurs. Les valeurs partent des projections, puis les votes de la communauté les ajustent.":"Compare players, estimate a trade and vote to improve the values. Values start from projections, then community votes adjust them.","Redraft (cette saison)":"Redraft (this season)","Dynasty (long terme)":"Dynasty (long term)","Pointage utilisé":"Scoring used","Pointage par défaut":"Default scoring","Calculateur d’échange":"Trade calculator","Voter":"Vote","Classement des valeurs":"Value rankings","Rechercher un joueur":"Search a player","Retirer":"Remove","Joueur introuvable : choisis un nom dans la liste.":"Player not found: pick a name from the list.","Ajoute des joueurs de chaque côté pour comparer.":"Add players on each side to compare.","Échange équilibré":"Balanced trade","Tu gagnes l’échange":"You win the trade","Tu perds l’échange":"You lose the trade","Valeur donnée":"Value given","Valeur reçue":"Value received","Pour équilibrer, ajoute à ce que tu donnes un joueur comme":"To balance, add to what you give a player like","Pour équilibrer, ajoute à ce que tu reçois un joueur comme":"To balance, add to what you receive a player like","Réinitialiser":"Reset","Les étoiles pèsent plus que la somme de leurs parties : plusieurs joueurs moyens ne valent pas un très bon joueur.":"Stars weigh more than the sum of their parts: several average players are not worth one very good player.","Redraft : qui préférerais-tu avoir pour le reste de cette saison ?":"Redraft: who would you rather have for the rest of this season?","Dynasty : qui préférerais-tu avoir sur ton équipe pour les prochaines années ?":"Dynasty: who would you rather have on your team for the next few years?","Connecte-toi pour voter.":"Sign in to vote.","Se connecter pour voter":"Sign in to vote","Merci ! Tu as voté pour tous les duels proches. Reviens plus tard.":"Thanks! You have voted on all the close matchups. Come back later.","Passer":"Skip","ans":"yrs","Mes votes :":"My votes:","Niveau :":"Level:","votes retenus":"accepted votes","Tu as gagné":"You have earned","jours de premium (disponibles au lancement du premium).":"days of premium (available when premium launches).","Chaque vote compte. Les votes aléatoires ou toujours du même côté sont ignorés, et le premium est offert selon les votes retenus.":"Every vote counts. Random votes, or votes always on the same side, are ignored, and premium time is based on accepted votes.","Recrue":"Rookie","Dépisteur":"Scout","Dépisteur d’élite":"Elite scout","Directeur du recrutement":"Director of scouting","Valeur":"Value","Âge":"Age","Votes":"Votes","Basé sur":"Based on","votes de la communauté":"community votes","Aucun vote pour l’instant : les valeurs viennent seulement des projections.":"No votes yet: values come from projections only.","Vote non enregistré (duel déjà voté, ou règles Firestore non publiées).":"Vote not saved (matchup already voted, or Firestore rules not published).","Vote impossible":"Could not vote",
-"Confidentialité":"Privacy","Projet indépendant, non affilié à la LNH.":"Independent project, not affiliated with the NHL.","Données historiques des saisons passées :":"Historical data from past seasons:",
+"Calculateur":"Calculator","Facteur d’étoile":"Stud factor","Aucun":"None","Léger":"Light","Normal":"Normal","Fort":"Strong","Très fort":"Very strong","Plus le facteur d’étoile est élevé, plus une étoile vaut cher face à plusieurs joueurs moyens. « Aucun » additionne simplement les valeurs.":"The higher the stud factor, the more a star is worth against several average players. “None” simply adds the values up.","Estime ce que tu gagnes ou perds dans un échange. Les valeurs viennent des projections et des votes de la communauté.":"Estimate what you gain or lose in a trade. Values come from projections and community votes.","Voter pour améliorer les valeurs":"Vote to improve the values","Vote pour améliorer les valeurs. Elles partent des projections, puis les votes de la communauté les ajustent.":"Vote to improve the values. They start from projections, then community votes adjust them.","Aller au calculateur d’échange":"Go to the trade calculator",
+"Classement des joueurs":"Player rankings","Confidentialité":"Privacy","Projet indépendant, non affilié à la LNH.":"Independent project, not affiliated with the NHL.","Données historiques des saisons passées :":"Historical data from past seasons:",
 "Tu n’as encore aucune ligue. Crée la tienne, ou ouvre le lien d’invitation d’un ami.":"You don’t have any league yet. Create your own, or open a friend’s invitation link.",
 "Créer une ligue":"Create a league","Inscriptions ouvertes":"Registration open","Repêchage en cours":"Draft in progress","Choix fermés":"Picks closed","Choix ouverts":"Picks open","Repêchage terminé":"Draft complete",
 "Classique":"Classic","Dynastie":"Dynasty","Pool par boîtes":"Box pool","tu es le commissaire":"you are the commissioner","commissaire":"commissioner",
@@ -788,7 +789,7 @@ function applyAdjust(seed, adj) {
   return out;
 }
 /* VALUES-LIB-END */
-let VJ=null,RW=null,unR=null,vm="redraft",vt="calc",vl="",cmpA=[],cmpB=[],vPair=null,vBusy=false,vQ="",vF="ALL",vN=60,vCache=null,vWarned=false;
+let VJ=null,RW=null,unR=null,vm="redraft",vt="vote",vl="",cmpA=[],cmpB=[],vPair=null,vBusy=false,vQ="",vF="ALL",vN=60,vCache=null,vWarned=false;
 const vKey=()=>"lf-vv-"+vm;
 const vSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem(vKey())||"[]"))}catch(e){return new Set()}};
 const vMark=k=>{try{const a=[...vSeen(),k].slice(-4000);localStorage.setItem(vKey(),JSON.stringify(a))}catch(e){}};
@@ -805,7 +806,10 @@ function vVals(){
 const vAge=p=>{const a=vlAgeOf(p.bd);return a>0?Math.floor(a):0};
 const vLabel=p=>p.n+" · "+p.t+" · "+p.p;
 const vFind=txt=>{const t=String(txt||"").trim().toLowerCase();if(!t)return null;const p=P.find(x=>vLabel(x).toLowerCase()===t)||P.find(x=>x.n.toLowerCase()===t);return p?p.id:null};
-const vTot=(ids,V)=>ids.reduce((s,id)=>s+Math.pow(V.get(id)||0,1.4),0);
+let vk=1.4;try{const x=parseFloat(localStorage.getItem("lf-vk"));if(x>=1&&x<=2.5)vk=x}catch(e){}
+const STUD=[[1,"Aucun"],[1.2,"Léger"],[1.4,"Normal"],[1.7,"Fort"],[2,"Très fort"]];
+window.vSetStud=v=>{vk=parseFloat(v)||1.4;try{localStorage.setItem("lf-vk",String(vk))}catch(e){}render()};
+const vTot=(ids,V)=>ids.reduce((s,id)=>s+Math.pow(V.get(id)||0,vk),0);
 window.vSetMode=m=>{vm=m;cmpA=[];cmpB=[];vPair=null;render()};
 window.vSetTab=t=>{vt=t;if(t==="vote")vPair=vPair||vPickPair();render()};
 window.vSetLeague=v=>{vl=v;vPair=null;render()};
@@ -858,13 +862,13 @@ function vCalc(V){
     const head=Math.abs(d)<0.08?'<span>Échange équilibré</span>':d>0?'<span>Tu gagnes l’échange</span> (+'+pct+' %)':'<span>Tu perds l’échange</span> (−'+pct+' %)';
     let hint='';
     if(Math.abs(d)>=0.08){
-      const need=Math.pow(Math.abs(tr_-tg),1/1.4),used=new Set([...cmpA,...cmpB]);
+      const need=Math.pow(Math.abs(tr_-tg),1/vk),used=new Set([...cmpA,...cmpB]);
       const near=P.filter(p=>!used.has(p.id)&&V.get(p.id)>0).sort((a,b)=>Math.abs(V.get(a.id)-need)-Math.abs(V.get(b.id)-need))[0];
       if(near)hint='<p class="muted"><span>'+(d>0?'Pour équilibrer, ajoute à ce que tu donnes un joueur comme':'Pour équilibrer, ajoute à ce que tu reçois un joueur comme')+'</span> <b>'+esc(near.n)+'</b> ('+fmt(V.get(near.id))+').</p>';
     }
     res='<div class="vbar"><div><span>Valeur donnée</span> <b>'+fmt(cmpA.reduce((s,id)=>s+(V.get(id)||0),0))+'</b><div class="bar"><i style="width:'+Math.round(tg/mx*100)+'%"></i></div></div><div><span>Valeur reçue</span> <b>'+fmt(cmpB.reduce((s,id)=>s+(V.get(id)||0),0))+'</b><div class="bar r"><i style="width:'+Math.round(tr_/mx*100)+'%"></i></div></div></div><h3 style="margin:12px 0 4px">'+head+'</h3>'+hint;
   }
-  return dl+'<div class="grid">'+side("a",cmpA,"Tu donnes")+side("b",cmpB,"Tu reçois")+'</div><div class="card">'+res+'<div class="row" style="margin:10px 0 0"><button class="btn alt" onclick="cmpReset()">Réinitialiser</button></div><p class="muted" style="font-size:13px;margin:10px 0 0"><span>Les étoiles pèsent plus que la somme de leurs parties : plusieurs joueurs moyens ne valent pas un très bon joueur.</span></p></div>';
+  return dl+'<div class="grid">'+side("a",cmpA,"Tu donnes")+side("b",cmpB,"Tu reçois")+'</div><div class="card">'+res+'<div class="row" style="margin:12px 0 0"><label class="f"><span>Facteur d’étoile</span><select onchange="vSetStud(this.value)">'+STUD.map(([k,l])=>'<option value="'+k+'"'+(Math.abs(vk-k)<0.01?' selected':'')+'>'+l+'</option>').join('')+'</select></label><button class="btn alt" onclick="cmpReset()">Réinitialiser</button></div><p class="muted" style="font-size:13px;margin:10px 0 0"><span>Plus le facteur d’étoile est élevé, plus une étoile vaut cher face à plusieurs joueurs moyens. « Aucun » additionne simplement les valeurs.</span></p></div>';
 }
 function vVote_(V){
   let h='<div class="card"><strong>'+(vm==="redraft"?'Redraft : qui préférerais-tu avoir pour le reste de cette saison ?':'Dynasty : qui préférerais-tu avoir sur ton équipe pour les prochaines années ?')+'</strong>';
@@ -887,18 +891,26 @@ function vRank(){
   if(rows.length>vN)h+='<div class="row" style="margin-top:12px"><button class="btn alt" onclick="vMore()">Afficher plus de joueurs</button></div>';
   return h;
 }
-function vValeurs(){
-  const V=vVals(),n=VJ&&VJ.votes?VJ.votes[vm]:0;
+function vControls(){
   const seg=(items,cur,fn)=>'<div class="seg" role="group">'+items.map(([k,l])=>'<button class="'+(cur===k?'on':'')+'" onclick="'+fn+'(\''+k+'\')">'+l+'</button>').join('')+'</div>';
-  let h='<h2>Valeur des joueurs</h2><p class="muted" style="margin:0 0 12px"><span>Compare les joueurs, estime un échange et vote pour améliorer les valeurs. Les valeurs partent des projections, puis les votes de la communauté les ajustent.</span></p>'+
-   '<div class="row">'+seg([["redraft","Redraft (cette saison)"],["dynasty","Dynasty (long terme)"]],vm,"vSetMode")+
-   (mine.length?'<label class="f"><span>Pointage utilisé</span><select onchange="vSetLeague(this.value)"><option value="">Pointage par défaut</option>'+mine.map(l=>'<option value="'+l.id+'"'+(vl===l.id?' selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select></label>':'')+'</div>'+
-   '<div class="row">'+seg([["calc","Calculateur d’échange"],["vote","Voter"],["rank","Classement des valeurs"]],vt,"vSetTab")+'</div>';
-  if(vt==="calc")h+=vCalc(V);
-  else if(vt==="vote")h+=vVote_(V);
+  return{seg,top:'<div class="row">'+seg([["redraft","Redraft (cette saison)"],["dynasty","Dynasty (long terme)"]],vm,"vSetMode")+
+   (mine.length?'<label class="f"><span>Pointage utilisé</span><select onchange="vSetLeague(this.value)"><option value="">Pointage par défaut</option>'+mine.map(l=>'<option value="'+l.id+'"'+(vl===l.id?' selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select></label>':'')+'</div>'};
+}
+function vFoot(){
+  const n=VJ&&VJ.votes?VJ.votes[vm]:0;
+  return'<p class="muted" style="font-size:13px">'+(n>0?'<span>Basé sur</span> <b>'+n+'</b> <span>votes de la communauté</span>':'<span>Aucun vote pour l’instant : les valeurs viennent seulement des projections.</span>')+(VJ&&VJ.updatedAt?' · <span>Mise à jour :</span> '+VJ.updatedAt.slice(0,10):'')+'</p>';
+}
+function vCalcPage(){
+  const V=vVals(),c=vControls();
+  return'<h2>Calculateur d’échange</h2><p class="muted" style="margin:0 0 12px"><span>Estime ce que tu gagnes ou perds dans un échange. Les valeurs viennent des projections et des votes de la communauté.</span> <a href="#/valeurs">Voter pour améliorer les valeurs</a></p>'+c.top+vCalc(V)+vFoot();
+}
+function vValeurs(){
+  const V=vVals(),c=vControls();
+  let h='<h2>Classement des joueurs</h2><p class="muted" style="margin:0 0 12px"><span>Vote pour améliorer les valeurs. Elles partent des projections, puis les votes de la communauté les ajustent.</span> <a href="#/calculateur">Aller au calculateur d’échange</a></p>'+c.top+
+   '<div class="row">'+c.seg([["vote","Voter"],["rank","Classement des valeurs"]],vt==="rank"?"rank":"vote","vSetTab")+'</div>';
+  if(vt!=="rank")h+=vVote_(V);
   else h+='<div class="card"><div class="row" style="margin:0"><label class="f"><span>Rechercher un joueur ou une équipe</span><input type="search" placeholder="Rechercher un joueur ou une équipe" value="'+esc(vQ)+'" oninput="vSetQ(this.value)"></label><label class="f"><span>Poste</span><select onchange="vSetF(this.value)"><option value="ALL">Tous</option>'+Object.keys(POS).map(k=>'<option value="'+k+'"'+(vF===k?' selected':'')+'>'+POS[k]+'</option>').join('')+'</select></label></div></div><div id="vrk">'+vRank()+'</div>';
-  h+='<p class="muted" style="font-size:13px">'+(n>0?'<span>Basé sur</span> <b>'+n+'</b> <span>votes de la communauté</span>':'<span>Aucun vote pour l’instant : les valeurs viennent seulement des projections.</span>')+(VJ&&VJ.updatedAt?' · <span>Mise à jour :</span> '+VJ.updatedAt.slice(0,10):'')+'</p>';
-  return h;
+  return h+vFoot();
 }
 
 /* ---------- Statistiques (page publique) ---------- */
@@ -944,7 +956,7 @@ function vStats(){
    '<p class="muted" style="font-size:13px"><span>Les projections estiment les points pour les matchs restants de la saison à partir des résultats de la saison, de la forme récente et de l’historique des saisons passées.</span>'+(d&&!demo?' <span>Mise à jour :</span> '+d+'.':'')+'</p>';
 }
 
-const GN=[["#/","Accueil"],["#/ligues","Mes ligues"],["#/stats","Statistiques"],["#/valeurs","Valeurs"],["#/new","Créer ta ligue"],["#/aide","Comment ça marche"],["#/premium","Premium"],["#/contact","Contact"],["#/probleme","Signaler un problème"]];
+const GN=[["#/","Accueil"],["#/ligues","Mes ligues"],["#/stats","Statistiques"],["#/calculateur","Calculateur d’échange"],["#/valeurs","Classement des joueurs"],["#/new","Créer ta ligue"],["#/aide","Comment ça marche"],["#/premium","Premium"],["#/contact","Contact"],["#/probleme","Signaler un problème"]];
 function render(){
   $("who").innerHTML=user?esc(user.displayName||user.email||"")+'<button onclick="logout()">Se déconnecter</button>':'<a href="#/ligues" style="color:#fff">Se connecter</a>';
   const h=location.hash||"#/";
@@ -952,7 +964,7 @@ function render(){
   $("foot").innerHTML='<a href="#/confidentialite">Confidentialité</a> · <a href="#/contact">Contact</a> · <a href="#/probleme">Signaler un problème</a><br>Projet indépendant, non affilié à la LNH.<br><span>Données historiques des saisons passées :</span> <a href="https://moneypuck.com" target="_blank" rel="noopener">MoneyPuck.com</a>';
   $("nav").innerHTML="";
   const A=$("app");
-  const pub={"#/":vAccueil,"#/stats":vStats,"#/valeurs":vValeurs,"#/aide":vAide,"#/premium":vPremium,"#/contact":()=>vContact("contact"),"#/probleme":()=>vContact("probleme"),"#/confidentialite":vConf};
+  const pub={"#/":vAccueil,"#/stats":vStats,"#/valeurs":vValeurs,"#/calculateur":vCalcPage,"#/aide":vAide,"#/premium":vPremium,"#/contact":()=>vContact("contact"),"#/probleme":()=>vContact("probleme"),"#/confidentialite":vConf};
   if(pub[h]){A.innerHTML=pub[h]();return}
   if(!user){A.innerHTML='<p class="muted">Connecte-toi pour continuer.</p>'+vLogin();return}
   if(h==="#/new"){A.innerHTML=vNew();return}
