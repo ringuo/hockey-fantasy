@@ -144,6 +144,7 @@ var D={
 "Courriel":"Email","Mot de passe (6 caractères min.)":"Password (6 characters min.)","Ton nom (seulement pour créer un compte)":"Your name (only needed to create an account)",
 "Créer un compte":"Create account","Mot de passe oublié":"Forgot password",
 "Accueil":"Home","Mes ligues":"My leagues","Créer ta ligue":"Create your league","Comment ça marche":"How it works","Premium":"Premium","Contact":"Contact","Signaler un problème":"Report a problem",
+"Statistiques":"Stats","Statistiques des joueurs":"Player statistics","Données de démonstration.":"Demo data.","Le fichier des vraies statistiques n’a pas pu être chargé : les joueurs ci-dessous sont fictifs.":"The real statistics file could not be loaded: the players below are fictional.","Rechercher un joueur ou une équipe":"Search a player or team","Trier par":"Sort by","Projection pour le reste":"Projection for the rest","Points cette saison":"Points this season","Total projeté":"Projected total","Nom":"Name","Pointage":"Scoring","(modifie pour voir les points selon ta ligue)":"(edit to see points under your league’s scoring)","Rétablir le pointage par défaut":"Reset default scoring","Équipe":"Team","Détail de la saison":"Season detail","joueurs":"players","buts":"goals","passes":"assists","tirs":"shots","victoires":"wins","arrêts":"saves","buts alloués":"goals against","Aucun joueur ne correspond à ta recherche.":"No player matches your search.","Afficher plus de joueurs":"Show more players","Mise à jour :":"Updated:","Les projections estiment les points pour les matchs restants de la saison à partir des résultats de la saison, de la forme récente et de l’historique des saisons passées.":"Projections estimate points for the rest of the season from this season’s results, recent form and past seasons’ history.",
 "Confidentialité":"Privacy","Projet indépendant, non affilié à la LNH.":"Independent project, not affiliated with the NHL.","Données historiques des saisons passées :":"Historical data from past seasons:",
 "Tu n’as encore aucune ligue. Crée la tienne, ou ouvre le lien d’invitation d’un ami.":"You don’t have any league yet. Create your own, or open a friend’s invitation link.",
 "Créer une ligue":"Create a league","Inscriptions ouvertes":"Registration open","Repêchage en cours":"Draft in progress","Choix fermés":"Picks closed","Choix ouverts":"Picks open","Repêchage terminé":"Draft complete",
@@ -632,7 +633,50 @@ window.sendMail=p=>{
   location.href=mail($("ms").value.trim()||"Ligue Fantôme")+"&body="+encodeURIComponent(body);
 };
 
-const GN=[["#/","Accueil"],["#/ligues","Mes ligues"],["#/new","Créer ta ligue"],["#/aide","Comment ça marche"],["#/premium","Premium"],["#/contact","Contact"],["#/probleme","Signaler un problème"]];
+/* ---------- Statistiques (page publique) ---------- */
+let stF="ALL",stQ="",stS="proj",stN=60,stSc={...DEF_SC};
+const stVal=(p,a,b,c)=>{const k=stSc;return p.p==="G"?a*k.W+b*k.V+c*k.GA:a*k.G+b*k.A+c*k.S};
+const stPts=p=>p.fs!=null?p.fs:stVal(p,p.a,p.b,p.c), stProj=p=>p.fr!=null?p.fr:stVal(p,p.ra||0,p.rb||0,p.rc||0);
+const stNorm=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function stDet(p){
+  if(p.fs!=null)return'<span class="muted">—</span>';
+  const L3=p.p==="G"?[[p.a,"victoires"],[p.b,"arrêts"],[p.c,"buts alloués"]]:[[p.a,"buts"],[p.b,"passes"],[p.c,"tirs"]];
+  return L3.map(([n,l])=>n+' <span>'+l+'</span>').join(' · ');
+}
+function stBody(){
+  const q=stNorm(stQ);
+  const rows=P.filter(p=>(stF==="ALL"||p.p===stF)&&(!q||stNorm(p.n).includes(q)||stNorm(p.t).includes(q)))
+    .map(p=>({p,s:stPts(p),r:stProj(p)}));
+  const key={proj:x=>-x.r,pts:x=>-x.s,tot:x=>-(x.s+x.r)}[stS];
+  rows.sort(stS==="name"?(a,b)=>a.p.n.localeCompare(b.p.n):(a,b)=>key(a)-key(b));
+  const shown=rows.slice(0,stN);
+  let h='<p class="muted" style="margin:0 0 8px"><b>'+rows.length+'</b> <span>joueurs</span></p>';
+  if(!rows.length)return h+'<div class="card"><span>Aucun joueur ne correspond à ta recherche.</span></div>';
+  h+='<div class="scroll"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Poste</th><th class="n">Points cette saison</th><th class="n">Projection pour le reste</th><th class="n">Total projeté</th><th>Détail de la saison</th></tr></thead><tbody>'+
+    shown.map((x,i)=>'<tr><td class="muted">'+(i+1)+'</td><td><strong>'+esc(x.p.n)+'</strong></td><td>'+esc(x.p.t)+'</td><td>'+POS[x.p.p]+'</td><td class="n">'+fmt(x.s)+'</td><td class="n">'+fmt(x.r)+'</td><td class="n"><strong>'+fmt(x.s+x.r)+'</strong></td><td class="muted">'+stDet(x.p)+'</td></tr>').join('')+
+    '</tbody></table></div>';
+  if(rows.length>stN)h+='<div class="row" style="margin-top:12px"><button class="btn alt" onclick="stMore()">Afficher plus de joueurs</button></div>';
+  return h;
+}
+function stUpd(){const e=$("stb");if(e)e.innerHTML=stBody()}
+window.stMore=()=>{stN+=60;stUpd()};
+window.stSet=(k,v)=>{if(k==="F")stF=v;else if(k==="Q")stQ=v;else if(k==="S")stS=v;stN=60;stUpd()};
+window.stSc_=(k,v)=>{const x=parseFloat(String(v).replace(",","."));if(Number.isFinite(x)){stSc[k]=x;stUpd()}};
+window.stReset=()=>{stSc={...DEF_SC};render()};
+function vStats(){
+  const demo=srcLabel.startsWith("joueurs fictifs");
+  const d=(srcLabel.match(/\d{4}-\d{2}-\d{2}/)||[""])[0];
+  return'<h2>Statistiques des joueurs</h2>'+
+   (demo?'<div class="card"><strong>Données de démonstration.</strong> <span>Le fichier des vraies statistiques n’a pas pu être chargé : les joueurs ci-dessous sont fictifs.</span></div>':'')+
+   '<div class="card"><div class="row"><label class="f"><span>Rechercher un joueur ou une équipe</span><input type="search" placeholder="Rechercher un joueur ou une équipe" value="'+esc(stQ)+'" oninput="stSet(\'Q\',this.value)"></label>'+
+   '<label class="f"><span>Poste</span><select onchange="stSet(\'F\',this.value)"><option value="ALL">Tous</option>'+Object.keys(POS).map(k=>'<option value="'+k+'"'+(stF===k?' selected':'')+'>'+POS[k]+'</option>').join('')+'</select></label>'+
+   '<label class="f"><span>Trier par</span><select onchange="stSet(\'S\',this.value)">'+[["proj","Projection pour le reste"],["pts","Points cette saison"],["tot","Total projeté"],["name","Nom"]].map(([k,l])=>'<option value="'+k+'"'+(stS===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div>'+
+   '<details><summary><strong>Pointage</strong> <span class="muted">(modifie pour voir les points selon ta ligue)</span></summary><div class="grid" style="margin-top:10px">'+Object.keys(DEF_SC).map(k=>'<label class="f"><span>'+SCL[k]+'</span><input type="number" step="0.1" value="'+stSc[k]+'" oninput="stSc_(\''+k+'\',this.value)"></label>').join('')+'</div><div class="row" style="margin-top:10px"><button class="btn alt" onclick="stReset()">Rétablir le pointage par défaut</button></div></details></div>'+
+   '<div id="stb">'+stBody()+'</div>'+
+   '<p class="muted" style="font-size:13px"><span>Les projections estiment les points pour les matchs restants de la saison à partir des résultats de la saison, de la forme récente et de l’historique des saisons passées.</span>'+(d&&!demo?' <span>Mise à jour :</span> '+d+'.':'')+'</p>';
+}
+
+const GN=[["#/","Accueil"],["#/ligues","Mes ligues"],["#/stats","Statistiques"],["#/new","Créer ta ligue"],["#/aide","Comment ça marche"],["#/premium","Premium"],["#/contact","Contact"],["#/probleme","Signaler un problème"]];
 function render(){
   $("who").innerHTML=user?esc(user.displayName||user.email||"")+'<button onclick="logout()">Se déconnecter</button>':'<a href="#/ligues" style="color:#fff">Se connecter</a>';
   const h=location.hash||"#/";
@@ -640,7 +684,7 @@ function render(){
   $("foot").innerHTML='<a href="#/confidentialite">Confidentialité</a> · <a href="#/contact">Contact</a> · <a href="#/probleme">Signaler un problème</a><br>Projet indépendant, non affilié à la LNH.<br><span>Données historiques des saisons passées :</span> <a href="https://moneypuck.com" target="_blank" rel="noopener">MoneyPuck.com</a>';
   $("nav").innerHTML="";
   const A=$("app");
-  const pub={"#/":vAccueil,"#/aide":vAide,"#/premium":vPremium,"#/contact":()=>vContact("contact"),"#/probleme":()=>vContact("probleme"),"#/confidentialite":vConf};
+  const pub={"#/":vAccueil,"#/stats":vStats,"#/aide":vAide,"#/premium":vPremium,"#/contact":()=>vContact("contact"),"#/probleme":()=>vContact("probleme"),"#/confidentialite":vConf};
   if(pub[h]){A.innerHTML=pub[h]();return}
   if(!user){A.innerHTML='<p class="muted">Connecte-toi pour continuer.</p>'+vLogin();return}
   if(h==="#/new"){A.innerHTML=vNew();return}
