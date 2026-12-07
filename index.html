@@ -145,6 +145,7 @@ var D={
 "Créer un compte":"Create account","Mot de passe oublié":"Forgot password",
 "Accueil":"Home","Mes ligues":"My leagues","Créer ta ligue":"Create your league","Comment ça marche":"How it works","Premium":"Premium","Contact":"Contact","Signaler un problème":"Report a problem",
 "Statistiques":"Stats","Statistiques des joueurs":"Player statistics","Données de démonstration.":"Demo data.","Le fichier des vraies statistiques n’a pas pu être chargé : les joueurs ci-dessous sont fictifs.":"The real statistics file could not be loaded: the players below are fictional.","Rechercher un joueur ou une équipe":"Search a player or team","Trier par":"Sort by","Projection pour le reste":"Projection for the rest","Points cette saison":"Points this season","Total projeté":"Projected total","Nom":"Name","Pointage":"Scoring","(modifie pour voir les points selon ta ligue)":"(edit to see points under your league’s scoring)","Rétablir le pointage par défaut":"Reset default scoring","Équipe":"Team","Détail de la saison":"Season detail","joueurs":"players","buts":"goals","passes":"assists","tirs":"shots","victoires":"wins","arrêts":"saves","buts alloués":"goals against","Aucun joueur ne correspond à ta recherche.":"No player matches your search.","Afficher plus de joueurs":"Show more players","Mise à jour :":"Updated:","Les projections estiment les points pour les matchs restants de la saison à partir des résultats de la saison, de la forme récente et de l’historique des saisons passées.":"Projections estimate points for the rest of the season from this season’s results, recent form and past seasons’ history.",
+"Échanges":"Trades","Proposer un échange":"Propose a trade","Choisir une équipe":"Choose a team","Tu donnes":"You give","Tu reçois":"You receive","Proposer l’échange":"Propose the trade","Le commissaire devra aussi approuver cet échange.":"The commissioner will also have to approve this trade.","Les échanges ouvrent quand le repêchage est terminé.":"Trades open once the draft is complete.","Le commissaire a suspendu les échanges.":"The commissioner has paused trades.","À traiter":"To review","Aucun échange en attente.":"No pending trades.","Historique des échanges":"Trade history","Aucun échange pour le moment.":"No trades yet.","donne":"gives","Accepter":"Accept","Refuser":"Decline","Annuler la proposition":"Cancel the proposal","Approuver":"Approve","Échange proposé.":"Trade proposed.","En attente de la réponse de l’autre équipe":"Waiting for the other team’s answer","Accepté par l’autre équipe, en attente du commissaire":"Accepted by the other team, waiting for the commissioner","Échange conclu":"Trade completed","Refusé par l’autre équipe":"Declined by the other team","Refusé par le commissaire":"Declined by the commissioner","Annulé":"Cancelled","Seul le commissaire peut modifier ces options.":"Only the commissioner can change these options.","Le commissaire doit approuver chaque échange":"The commissioner must approve each trade","Suspendre les échanges":"Pause trades","Proposition impossible":"Could not propose","Action impossible":"Could not complete the action","les échanges ne sont pas ouverts":"trades are not open","choisis l’équipe avec qui échanger":"choose the team to trade with","choisis au moins un joueur de chaque côté":"choose at least one player on each side","6 joueurs maximum de chaque côté":"6 players maximum on each side","un joueur a changé d’équipe":"a player has changed teams","échange introuvable":"trade not found",
 "Confidentialité":"Privacy","Projet indépendant, non affilié à la LNH.":"Independent project, not affiliated with the NHL.","Données historiques des saisons passées :":"Historical data from past seasons:",
 "Tu n’as encore aucune ligue. Crée la tienne, ou ouvre le lien d’invitation d’un ami.":"You don’t have any league yet. Create your own, or open a friend’s invitation link.",
 "Créer une ligue":"Create a league","Inscriptions ouvertes":"Registration open","Repêchage en cours":"Draft in progress","Choix fermés":"Picks closed","Choix ouverts":"Picks open","Repêchage terminé":"Draft complete",
@@ -229,6 +230,7 @@ var UN={attaquant:["forward","forwards"],"défenseur":["defenseman","defensemen"
 var UNP={Attaquant:"Forward","Défenseur":"Defenseman",Gardien:"Goalie"};
 var R=[
 [/^(\d+) équipe\(s\)$/,function(m){return m[1]+" team(s)"}],
+[/^Échanges \((\d+)\)$/,function(m){return"Trades ("+m[1]+")"}],
 [/^Choix (\d+) sur (\d+)$/,function(m){return"Pick "+m[1]+" of "+m[2]}],
 [/^ronde (\d+)$/,function(m){return"round "+m[1]}],
 [/^(.*) est au choix$/,function(m){return m[1]+" is on the clock"}],
@@ -329,13 +331,13 @@ import {getFirestore,doc,collection,query,where,onSnapshot,addDoc,updateDoc,dele
 const POS={A:"Attaquant",D:"Défenseur",G:"Gardien"};
 const DEF_SC={G:3,A:2,S:.4,W:4,V:.2,GA:-1};
 const SCL={G:"Par but",A:"Par passe",S:"Par tir au but",W:"Par victoire (gardien)",V:"Par arrêt",GA:"Par but alloué"};
-let app,auth,db,user=null,P=[],srcLabel="",PM={},keepTarget="",mine=[],unL=null,unM=null,lref=null,L=null,lerr="",tab="classement",flt="ALL",busy=false;
+let app,auth,db,user=null,P=[],srcLabel="",PM={},keepTarget="",mine=[],unL=null,unM=null,lref=null,L=null,lerr="",tab="classement",flt="ALL",busy=false,TR=[],unT=null,tp="",tGive=new Set(),tAsk=new Set();
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>{const x=(Math.round(n*10)/10).toFixed(1);return window.LANG==="fr"?x.replace(".",","):x};
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",4000)}
-async function guard(fn,msg){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(msg+(e&&(e.message||e.code)?" ("+(e.message||e.code)+")":""))}finally{busy=false;render()}}
+async function guard(fn,msg){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(tr(msg)+(e&&(e.message||e.code)?" ("+tr(e.message||e.code)+")":""))}finally{busy=false;render()}}
 
 /* ---------- Joueurs (projections.json) ---------- */
 function demoPlayers(){
@@ -383,7 +385,10 @@ function sim(c){
   (c.picks||[]).forEach(id=>{const u=next();owners.push(u);const p=PM[id];if(u&&p&&need[u][p.p]>0)need[u][p.p]--});
   return {owners,cur:next(),need};
 }
-const ownerMap=()=>{const o={};Object.entries(L.keepers||{}).forEach(([u,a])=>a.forEach(id=>o[id]=u));const S=sim(L);L.picks.forEach((id,i)=>{if(S.owners[i])o[id]=S.owners[i]});return o};
+const ownerMap=()=>{const o={};Object.entries(L.keepers||{}).forEach(([u,a])=>a.forEach(id=>o[id]=u));const S=sim(L);L.picks.forEach((id,i)=>{if(S.owners[i])o[id]=S.owners[i]});
+  // Échanges conclus, dans l'ordre ; un échange devenu invalide (joueur déjà échangé ailleurs) est ignoré.
+  tradesDone().forEach(t=>{if(t.give.every(id=>o[id]===t.from)&&t.ask.every(id=>o[id]===t.to)){t.give.forEach(id=>o[id]=t.to);t.ask.forEach(id=>o[id]=t.from)}});
+  return o};
 const rosterOf=uid=>{const o=ownerMap();return P.filter(p=>o[p.id]===uid)};
 const teamPlayers=uid=>fmtOf()==="boites"?((L.entries||{})[uid]||[]).filter(Boolean).map(id=>PM[id]).filter(Boolean):rosterOf(uid);
 const kTarget=()=>isOwner()&&keepTarget&&L.memberUids.includes(keepTarget)?keepTarget:user.uid;
@@ -480,7 +485,7 @@ window.setLock=b=>guard(()=>updateDoc(lref,{status:b?"locked":"open"}),"Échec")
 window.fmtChange=v=>{$("o-dynasty").style.display=v==="dynasty"?"":"none";$("o-boites").style.display=v==="boites"?"":"none";$("fd").textContent=FD[v]};
 
 window.undo=()=>guard(()=>runTransaction(db,async tx=>{const c=(await tx.get(lref)).data();tx.update(lref,{picks:c.picks.slice(0,-1)})}),"Annulation impossible");
-window.resetLeague=()=>{if(confirm("Effacer le repêchage et rouvrir la ligue aux nouvelles équipes ?"))guard(()=>updateDoc(lref,{picks:[],order:[],status:"open"}),"Échec")};
+window.resetLeague=()=>{if(confirm("Effacer le repêchage et rouvrir la ligue aux nouvelles équipes ?"))guard(()=>updateDoc(lref,{picks:[],order:[],status:"open",epoch:(L.epoch||0)+1}),"Échec")};
 window.delLeague=()=>{if(confirm("Supprimer définitivement cette ligue ?"))guard(async()=>{await deleteDoc(lref);location.hash="#/ligues"},"Suppression impossible")};
 window.setF=(path,v)=>updateDoc(lref,{[path]:v}).catch(e=>toast("Non enregistré ("+(e.code||e.message)+")"));
 window.setN=(path,el)=>{const v=parseFloat(el.value);if(!isNaN(v))setF(path,v)};
@@ -593,6 +598,7 @@ function vReglages(){
     (F==="boites"?'<label class="f">Joueurs par boîte<input type="number" value="'+L.boxSize+'"'+(own&&open&&!bx?'':' disabled')+' onchange="setN(\'boxSize\',this)"></label>':'')+'</div>'+
     (own&&!open&&F!=="boites"?'<p class="muted">Les équipes et les postes ne sont plus modifiables après le début du repêchage.</p>':'')+'</div>';
   h+='<div class="card"><label class="f">Mon nom d’équipe<input value="'+esc(L.members[user.uid].team)+'" maxlength="24" onchange="setF(\'members.'+user.uid+'.team\',this.value.trim()||tr(\'Mon équipe\'))"></label></div>';
+  if(F!=="boites")h+='<div class="card"><strong>Échanges</strong>'+(own?'':'<p class="muted">Seul le commissaire peut modifier ces options.</p>')+'<label class="row" style="margin:8px 0 0"><input type="checkbox"'+(L.tradeApproval?' checked':'')+dis+' onchange="setF(\'tradeApproval\',this.checked)"> <span>Le commissaire doit approuver chaque échange</span></label><label class="row" style="margin:8px 0 0"><input type="checkbox"'+(L.tradesOff?' checked':'')+dis+' onchange="setF(\'tradesOff\',this.checked)"> <span>Suspendre les échanges</span></label></div>';
   if(own)h+='<div class="row">'+(F==="boites"?(open&&bx?'<button class="btn alt" onclick="regenBoxes()">Recréer les boîtes</button>':''):(open?'':'<button class="btn alt" onclick="resetLeague()">Recommencer le repêchage</button>'))+'<button class="btn alt" onclick="delLeague()">Supprimer la ligue</button></div>';
   return h;
 }
@@ -632,6 +638,70 @@ window.sendMail=p=>{
   const body=m+"\n\n— "+($("mn").value.trim()||tr("anonyme"))+(p?"\n\n"+tr("Informations techniques :")+"\n"+tr("Page : ")+location.href+"\n"+tr("Navigateur : ")+navigator.userAgent+"\n"+tr("Connecté : ")+(user?(user.email||user.displayName):tr("non")):"");
   location.href=mail($("ms").value.trim()||"Ligue Fantôme")+"&body="+encodeURIComponent(body);
 };
+
+/* ---------- Échanges ---------- */
+/* Chaque échange est un document dans leagues/{id}/trades. Statuts : pending (attend l'autre équipe),
+   review (attend le commissaire), done, declined, rejected, cancelled. La propriété des joueurs se déduit
+   en appliquant les échanges "done" par-dessus le repêchage (voir ownerMap). */
+function tradesDone(){return TR.filter(t=>t.status==="done"&&(t.epoch||0)===(L.epoch||0)).sort((a,b)=>(a.doneAt||0)-(b.doneAt||0)||a.id.localeCompare(b.id))}
+const tradesNow=()=>TR.filter(t=>(t.epoch||0)===(L.epoch||0));
+const tradesOpenNow=()=>fmtOf()!=="boites"&&L.status==="drafting"&&!sim(L).cur&&!L.tradesOff;
+function tradesTodo(){if(!L||!user)return 0;return tradesNow().filter(t=>(t.status==="pending"&&t.to===user.uid)||(t.status==="review"&&isOwner())).length}
+const tName=ids=>ids.map(id=>{const p=PM[id];return p?'<span class="tag">'+p.p+' <b>'+esc(p.n)+'</b></span>':'<span class="tag">?</span>'}).join('');
+window.tPartner=v=>{tp=v;tGive.clear();tAsk.clear();render()};
+window.tTog=(side,id)=>{const S=side==="g"?tGive:tAsk;S.has(id)?S.delete(id):S.add(id);render()};
+window.tPropose=()=>guard(async()=>{
+  if(!tradesOpenNow())throw new Error("les échanges ne sont pas ouverts");
+  if(!tp||!L.memberUids.includes(tp)||tp===user.uid)throw new Error("choisis l’équipe avec qui échanger");
+  if(!tGive.size||!tAsk.size)throw new Error("choisis au moins un joueur de chaque côté");
+  if(tGive.size>6||tAsk.size>6)throw new Error("6 joueurs maximum de chaque côté");
+  const o=ownerMap();
+  if([...tGive].some(id=>o[id]!==user.uid)||[...tAsk].some(id=>o[id]!==tp))throw new Error("un joueur a changé d’équipe");
+  await addDoc(collection(db,"leagues",L.id,"trades"),{from:user.uid,to:tp,give:[...tGive],ask:[...tAsk],status:"pending",epoch:L.epoch||0,at:Date.now()});
+  tp="";tGive.clear();tAsk.clear();toast(tr("Échange proposé."));
+},"Proposition impossible");
+window.tAct=(id,a)=>guard(async()=>{
+  const t=TR.find(x=>x.id===id);if(!t)throw new Error("échange introuvable");
+  const o=ownerMap(),valid=t.give.every(i=>o[i]===t.from)&&t.ask.every(i=>o[i]===t.to);
+  const up={resolvedAt:Date.now()};
+  if(a==="accept"||a==="approve"){
+    if(!valid)throw new Error("un joueur a changé d’équipe");
+    if(a==="accept"&&L.tradeApproval)up.status="review";else{up.status="done";up.doneAt=Date.now()}
+  }else up.status={decline:"declined",cancel:"cancelled",reject:"rejected"}[a];
+  await updateDoc(doc(db,"leagues",L.id,"trades",id),up);
+},"Action impossible");
+const tStatus={pending:"En attente de la réponse de l’autre équipe",review:"Accepté par l’autre équipe, en attente du commissaire",done:"Échange conclu",declined:"Refusé par l’autre équipe",rejected:"Refusé par le commissaire",cancelled:"Annulé"};
+function tCard(t,withBtn){
+  const me=user.uid;let b="";
+  if(withBtn){
+    if(t.status==="pending"&&t.to===me)b='<button class="btn" onclick="tAct(\''+t.id+'\',\'accept\')">Accepter</button> <button class="btn alt" onclick="tAct(\''+t.id+'\',\'decline\')">Refuser</button>';
+    else if(t.status==="pending"&&t.from===me)b='<button class="btn alt" onclick="tAct(\''+t.id+'\',\'cancel\')">Annuler la proposition</button>';
+    else if(t.status==="review"&&isOwner())b='<button class="btn" onclick="tAct(\''+t.id+'\',\'approve\')">Approuver</button> <button class="btn alt" onclick="tAct(\''+t.id+'\',\'reject\')">Refuser</button>';
+  }
+  return'<div class="card"><div style="margin-bottom:6px"><strong>'+teamName(t.from)+'</strong> <span>donne</span> '+tName(t.give)+'</div><div style="margin-bottom:8px"><strong>'+teamName(t.to)+'</strong> <span>donne</span> '+tName(t.ask)+'</div><div class="row" style="margin:0"><span class="muted">'+tStatus[t.status]+'</span> '+b+'</div></div>';
+}
+function tRoster(uid,side,set){
+  const ro=rosterOf(uid).sort((a,b)=>"ADG".indexOf(a.p)-"ADG".indexOf(b.p)||pts(b)-pts(a));
+  if(!ro.length)return'<span class="muted">Aucun joueur.</span>';
+  return ro.map(p=>'<label class="tag" style="cursor:pointer;display:block"><input type="checkbox"'+(set.has(p.id)?' checked':'')+' onchange="tTog(\''+side+'\',\''+p.id+'\')"> '+p.p+' <b>'+esc(p.n)+'</b> '+fmt(pts(p))+'</label>').join('');
+}
+function vEchanges(){
+  let h='<h2>Échanges</h2>';
+  const done=L.status==="drafting"&&!sim(L).cur;
+  if(!done)h+='<div class="card"><span>Les échanges ouvrent quand le repêchage est terminé.</span></div>';
+  else if(L.tradesOff)h+='<div class="card"><span>Le commissaire a suspendu les échanges.</span></div>';
+  const T=tradesNow(),todo=T.filter(t=>(t.status==="pending"&&(t.to===user.uid||t.from===user.uid))||(t.status==="review"&&(isOwner()||t.from===user.uid||t.to===user.uid)));
+  if(tradesOpenNow()){
+    const others=L.memberUids.filter(u=>u!==user.uid);
+    h+='<div class="card"><strong>Proposer un échange</strong><div class="row" style="margin-top:10px"><label class="f"><span>Équipe</span><select onchange="tPartner(this.value)"><option value="">Choisir une équipe</option>'+others.map(u=>'<option value="'+u+'"'+(tp===u?' selected':'')+'>'+((L.members[u]||{}).team?esc(L.members[u].team):'?')+'</option>').join('')+'</select></label></div>';
+    if(tp)h+='<div class="grid"><div><strong>Tu donnes</strong><div>'+tRoster(user.uid,"g",tGive)+'</div></div><div><strong>Tu reçois</strong><div>'+tRoster(tp,"a",tAsk)+'</div></div></div><div class="row" style="margin-top:12px"><button class="btn" onclick="tPropose()"'+(busy?' disabled':'')+'>Proposer l’échange</button></div>'+(L.tradeApproval?'<p class="muted">Le commissaire devra aussi approuver cet échange.</p>':'');
+    h+='</div>';
+  }
+  h+='<h3 style="margin:18px 0 8px">À traiter</h3>'+(todo.length?todo.sort((a,b)=>b.at-a.at).map(t=>tCard(t,true)).join(''):'<p class="muted">Aucun échange en attente.</p>');
+  const hist=T.filter(t=>!todo.includes(t)&&t.status!=="pending"&&t.status!=="review").sort((a,b)=>(b.resolvedAt||b.at)-(a.resolvedAt||a.at)).slice(0,20);
+  h+='<h3 style="margin:18px 0 8px">Historique des échanges</h3>'+(hist.length?hist.map(t=>tCard(t,false)).join(''):'<p class="muted">Aucun échange pour le moment.</p>');
+  return h;
+}
 
 /* ---------- Statistiques (page publique) ---------- */
 let stF="ALL",stQ="",stS="proj",stN=60,stSc={...DEF_SC};
@@ -695,18 +765,21 @@ function render(){
   const F=fmtOf(),T=[["classement","Classement"]];
   if(F==="dynasty")T.push(["keepers","Keepers"]);
   T.push(F==="boites"?["boites","Mes choix"]:["repechage","Repêchage"]);
+  if(F!=="boites"){const n=tradesTodo();T.push(["echanges",n?"Échanges ("+n+")":"Échanges"])}
   T.push(["reglages","Réglages"]);
   if(!T.some(x=>x[0]===tab))tab="classement";
   $("nav").innerHTML=T.map(([k,l])=>'<button class="'+(tab===k?'on':'')+'" onclick="go(\''+k+'\')">'+l+'</button>').join('');
-  A.innerHTML='<p class="muted" style="margin:0 0 6px">'+esc(L.name)+' · '+FSHORT[F]+'</p>'+{classement:vClassement,repechage:vRepechage,keepers:vKeepers,boites:vBoites,reglages:vReglages}[tab]();
+  A.innerHTML='<p class="muted" style="margin:0 0 6px">'+esc(L.name)+' · '+FSHORT[F]+'</p>'+{classement:vClassement,repechage:vRepechage,echanges:vEchanges,keepers:vKeepers,boites:vBoites,reglages:vReglages}[tab]();
 }
 
 window.__rerender=()=>render();
 function route(){
   if(unL){unL();unL=null}
-  L=null;lerr="";lref=null;
+  if(unT){unT();unT=null}
+  L=null;lerr="";lref=null;TR=[];tp="";tGive.clear();tAsk.clear();
   const m=location.hash.match(/^#\/l\/([A-Za-z0-9]+)$/);
-  if(user&&m){lref=doc(db,"leagues",m[1]);unL=onSnapshot(lref,s=>{L=s.exists()?{id:m[1],...s.data()}:false;render()},e=>{L=false;lerr=e.code;render()})}
+  if(user&&m){unT=onSnapshot(collection(db,"leagues",m[1],"trades"),s=>{TR=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+    lref=doc(db,"leagues",m[1]);unL=onSnapshot(lref,s=>{L=s.exists()?{id:m[1],...s.data()}:false;render()},e=>{L=false;lerr=e.code;render()})}
   render();
 }
 
