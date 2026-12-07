@@ -1,0 +1,30 @@
+# Chaque jour : lit les votes dans Firebase, calcule values.json et met à jour les récompenses des votants.
+# À placer dans .github/workflows/update-values.yml
+name: Mise à jour des valeurs
+on:
+  schedule:
+    - cron: "30 9 * * *"   # après la mise à jour des projections (9 h UTC)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  values:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer firebase-admin
+        run: npm install --no-save firebase-admin
+      - name: Calculer les valeurs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node aggregate-votes.mjs --projections projections.json --out values.json
+      - name: Publier values.json
+        run: |
+          git config user.name "values-bot"
+          git config user.email "values-bot@users.noreply.github.com"
+          git add values.json
+          git diff --cached --quiet || git commit -m "Mise à jour des valeurs"
+          git push
