@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -107,6 +107,9 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 footer{max-width:940px;margin:0 auto;padding:12px 16px 32px;font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
 footer a{color:var(--mut)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;display:none;max-width:90%;z-index:9;border-left:5px solid var(--brass)}
+.langs{display:flex;gap:0;border:1px solid rgba(255,255,255,.45);border-radius:999px;overflow:hidden}
+.langs button{background:none;border:0;color:#fff;opacity:.75;font:700 13px var(--body);padding:3px 11px;cursor:pointer}
+.langs button.on{background:#fff;color:var(--navy);opacity:1}
 </style>
 </head>
 <body>
@@ -115,6 +118,7 @@ footer a{color:var(--mut)}
     <div class="top">
       <h1 class="brand"><a href="#/" aria-label="Ligue Fantôme, accueil"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#fff" stroke-width="2.5"/><line x1="3" y1="17" x2="31" y2="17" stroke="var(--accent)" stroke-width="4"/><circle cx="17" cy="17" r="3.5" fill="#fff"/></svg>Ligue Fantôme</a></h1>
       <div class="sports" role="group" aria-label="Sport"><span class="chip on" aria-current="true">Hockey</span><span class="chip" aria-disabled="true">Football · bientôt</span></div>
+      <div class="langs" role="group" aria-label="Langue"><button type="button" id="l-en" onclick="setLang('en')">EN</button><button type="button" id="l-fr" onclick="setLang('fr')">FR</button></div>
       <div class="who" id="who"></div>
     </div>
     <nav id="gnav" class="gnav" aria-label="Navigation du site"></nav>
@@ -125,6 +129,188 @@ footer a{color:var(--mut)}
 <footer id="foot"></footer>
 <div id="toast" role="status"></div>
 
+<script>
+(function(){
+var W=window,SK="lf-lang";
+var lang="en";try{var sv=localStorage.getItem(SK);if(sv==="fr"||sv==="en")lang=sv}catch(e){}
+W.LANG=lang;
+
+/* Le code du site est écrit en français. Ce dictionnaire donne l'anglais (langue par défaut). */
+var D={
+"Ligue Fantôme, accueil":"Ligue Fantôme, home","Langue":"Language","Navigation du site":"Site navigation","Sections de la ligue":"League sections","Chargement…":"Loading…","Chargement de la ligue…":"Loading league…","bientôt":"soon",
+"Se connecter":"Sign in","Se déconnecter":"Sign out","Connexion":"Sign in","Connecte-toi pour continuer.":"Sign in to continue.",
+"Connecte-toi pour créer une ligue ou rejoindre celle d’un ami.":"Sign in to create a league or join a friend’s.",
+"Continuer avec Google":"Continue with Google","Continuer avec Facebook":"Continue with Facebook","Ou avec un courriel":"Or use an email",
+"Courriel":"Email","Mot de passe (6 caractères min.)":"Password (6 characters min.)","Ton nom (seulement pour créer un compte)":"Your name (only needed to create an account)",
+"Créer un compte":"Create account","Mot de passe oublié":"Forgot password",
+"Accueil":"Home","Mes ligues":"My leagues","Créer ta ligue":"Create your league","Comment ça marche":"How it works","Premium":"Premium","Contact":"Contact","Signaler un problème":"Report a problem",
+"Confidentialité":"Privacy","Projet indépendant, non affilié à la LNH.":"Independent project, not affiliated with the NHL.","Données historiques des saisons passées :":"Historical data from past seasons:",
+"Tu n’as encore aucune ligue. Crée la tienne, ou ouvre le lien d’invitation d’un ami.":"You don’t have any league yet. Create your own, or open a friend’s invitation link.",
+"Créer une ligue":"Create a league","Inscriptions ouvertes":"Registration open","Repêchage en cours":"Draft in progress","Choix fermés":"Picks closed","Choix ouverts":"Picks open","Repêchage terminé":"Draft complete",
+"Classique":"Classic","Dynastie":"Dynasty","Pool par boîtes":"Box pool","tu es le commissaire":"you are the commissioner","commissaire":"commissioner",
+"Nouvelle ligue":"New league","Format de la ligue":"League format",
+"Classique : repêchage en serpentin":"Classic: snake draft","Dynastie : keepers, puis repêchage des joueurs restants":"Dynasty: keepers, then a draft of the remaining players","Pool par boîtes : un joueur par boîte":"Box pool: one player per box",
+"Chaque équipe repêche à tour de rôle, en serpentin.":"Each team drafts in turn, snake style.",
+"Chaque équipe garde des joueurs (keepers) d’une saison à l’autre. Le repêchage ne sert qu’à compléter les alignements avec les joueurs non gardés.":"Each team keeps some players (keepers) from season to season. The draft only fills the lineups with the players who were not kept.",
+"Les joueurs sont répartis en boîtes. Chaque participant choisit un joueur par boîte, sans repêchage : plusieurs participants peuvent choisir le même joueur. Idéal pour un pool d’entreprise.":"Players are split into boxes. Each participant picks one player per box, with no draft: several participants can pick the same player. Great for an office pool.",
+"Keepers max par équipe":"Max keepers per team","Joueurs par boîte (2 à 12)":"Players per box (2 to 12)","Réglages de base":"Basic settings","Nom de la ligue":"League name","Ton nom d’équipe":"Your team name",
+"Nombre d’équipes (2 à 12, jusqu’à 200 pour un pool)":"Number of teams (2 to 12, up to 200 for a pool)","Joueurs par équipe":"Players per team",
+"Pour un pool par boîtes : nombre de boîtes par poste.":"For a box pool: number of boxes per position.",
+"Attaquants":"Forwards","Défenseurs":"Defensemen","Gardiens":"Goalies","Attaquant":"Forward","Défenseur":"Defenseman","Gardien":"Goalie","A":"F","DÉM":"DEMO",
+"Pointage":"Scoring","Créer la ligue":"Create league","Annuler":"Cancel","Tu pourras inviter tes amis avec un lien une fois la ligue créée.":"You can invite your friends with a link once the league is created.",
+"Par but":"Per goal","Par passe":"Per assist","Par tir au but":"Per shot on goal","Par victoire (gardien)":"Per win (goalie)","Par arrêt":"Per save","Par but alloué":"Per goal against",
+"Poste":"Position","Tous":"All",
+"Le repêchage de cette ligue a déjà commencé, il n’est plus possible de la rejoindre.":"This league’s draft has already started, so it can no longer be joined.","Rejoindre la ligue":"Join the league",
+"Classement":"Standings","(toi)":"(you)","Aucun choix pour le moment.":"No picks yet.","Aucun joueur.":"No players.",
+"Repêchage":"Draft","Ordre du premier tour":"First-round order","Monter":"Move up","Descendre":"Move down","Tirer au hasard":"Shuffle","Démarrer le repêchage":"Start the draft",
+"Plus personne ne pourra rejoindre ni modifier ses keepers ensuite.":"Nobody will be able to join or change their keepers after that.",
+"Ordre prévu du premier tour":"Planned first-round order","Le commissaire peut encore le modifier.":"The commissioner can still change it.",
+"Le commissaire démarrera le repêchage quand tout le monde sera arrivé.":"The commissioner will start the draft once everyone has joined.",
+"C’est ton tour !":"It’s your turn!","Annuler le dernier choix":"Undo last pick",
+"Joueur":"Player","Points":"Points","Projetés":"Projected","Poste complet":"Position full","Repêcher":"Draft",
+"Keepers":"Keepers","Les keepers sont les joueurs qu’une équipe garde. Le repêchage ne sert ensuite qu’à compléter les alignements avec les autres joueurs disponibles.":"Keepers are the players a team keeps. The draft then only fills the lineups with the other available players.",
+"Équipe gérée (commissaire)":"Team managed (commissioner)","Retirer":"Remove","Garder":"Keep",
+"Mes choix":"My picks","Créer les boîtes":"Create the boxes","Le commissaire n’a pas encore créé les boîtes. Reviens bientôt.":"The commissioner hasn’t created the boxes yet. Check back soon.",
+"Les choix sont fermés":"Picks are closed","Choisis un joueur dans chaque boîte":"Pick one player in each box","Rouvrir les choix":"Reopen picks","Fermer les choix":"Close picks","Choisi ✓":"Picked ✓","Choisir":"Pick",
+"Réglages":"Settings","Inviter des amis":"Invite friends","Copier le lien":"Copy link","Seul le commissaire peut le modifier.":"Only the commissioner can change this.",
+"Ligue":"League","Nom":"Name","Équipes max":"Max teams","Participants max":"Max participants","Joueurs par boîte":"Players per box",
+"Les équipes et les postes ne sont plus modifiables après le début du repêchage.":"Teams and positions can no longer be changed once the draft has started.",
+"Mon nom d’équipe":"My team name","Recréer les boîtes":"Recreate the boxes","Recommencer le repêchage":"Restart the draft","Supprimer la ligue":"Delete league",
+"Ligue introuvable":"League not found","Retour":"Back",
+/* messages et erreurs */
+"Création impossible":"Could not create the league","Impossible de rejoindre":"Could not join","Démarrage impossible":"Could not start the draft","Choix impossible":"Could not make the pick","Keeper impossible":"Could not update the keeper","Création des boîtes impossible":"Could not create the boxes","Échec":"Failed","Annulation impossible":"Could not undo","Suppression impossible":"Could not delete","Non enregistré":"Not saved","Connexion impossible":"Could not sign in","Liste des ligues indisponible":"League list unavailable",
+"donne un nom à la ligue":"give the league a name","il faut au moins un joueur par équipe":"each team needs at least one player","il faut au moins 2 équipes":"at least 2 teams are needed","repêchage terminé ou non commencé":"the draft is finished or hasn’t started","joueur non disponible":"player not available","ce n’est pas ton tour":"it’s not your turn","joueur inconnu":"unknown player","poste complet":"position full","les keepers sont verrouillés":"keepers are locked","déjà gardé par une équipe":"already kept by a team","maximum de keepers atteint":"maximum number of keepers reached","les choix sont fermés":"picks are closed","pas assez de joueurs":"not enough players",
+"Lien copié.":"Link copied.","Copie le lien sélectionné.":"Copy the selected link.","Entre un courriel et un mot de passe.":"Enter an email and a password.","Entre ton nom pour créer un compte.":"Enter your name to create an account.","Entre d’abord ton courriel.":"Enter your email first.","Courriel de réinitialisation envoyé.":"Password reset email sent.","Écris ton message.":"Write your message.",
+"Ce courriel a déjà un compte.":"This email already has an account.","Courriel invalide.":"Invalid email.","Mot de passe trop court (6 caractères minimum).":"Password too short (6 characters minimum).","Courriel ou mot de passe incorrect.":"Incorrect email or password.","La connexion par courriel n’est pas activée dans Firebase.":"Email sign-in is not enabled in Firebase.",
+"Recréer les boîtes ? Les choix déjà faits par les participants seront effacés.":"Recreate the boxes? The picks already made by participants will be erased.",
+"Effacer le repêchage et rouvrir la ligue aux nouvelles équipes ?":"Erase the draft and reopen the league to new teams?","Supprimer définitivement cette ligue ?":"Permanently delete this league?",
+/* source des données */
+"lecture impossible":"could not read the file","fichier invalide":"invalid file",
+/* pages */
+"Ta ligue. Tes règles. Ton repêchage.":"Your league. Your rules. Your draft.",
+"Crée une ligue de fantasy hockey, invite tes amis ou tes collègues avec un lien, et suis le classement avec des projections de points calculées à partir des statistiques de la LNH.":"Create a fantasy hockey league, invite your friends or coworkers with a link, and follow the standings with point projections calculated from NHL stats.",
+"Choisis ton format":"Choose your format",
+"Repêchage en serpentin : chaque équipe choisit à son tour, l’ordre s’inverse à chaque ronde.":"Snake draft: each team picks in turn, and the order reverses every round.",
+"Chaque équipe garde ses joueurs d’une saison à l’autre. Le repêchage complète les alignements.":"Each team keeps its players from season to season. The draft fills out the lineups.",
+"Un joueur par boîte, sans repêchage. Parfait pour un pool entre collègues.":"One player per box, no draft. Perfect for a pool with coworkers.",
+"Tu décides du nombre d’équipes, des postes et du pointage. L’alignement par défaut compte 6 attaquants, 4 défenseurs et 2 gardiens.":"You decide the number of teams, the positions and the scoring. The default lineup is 6 forwards, 4 defensemen and 2 goalies.",
+"Connecte-toi":"Sign in","avec Google, Facebook ou un courriel.":"with Google, Facebook or an email.",
+"Crée ta ligue":"Create your league",": nom, nombre d’équipes, joueurs par poste et pointage.":": name, number of teams, players per position and scoring.",
+"Invite tes amis":"Invite your friends","avec le lien de l’onglet Réglages de ta ligue.":"with the link in your league’s Settings tab.",
+"Démarre le repêchage":"Start the draft","quand tout le monde est inscrit. Tu peux fixer l’ordre ou le tirer au hasard.":"once everyone has joined. You can set the order or draw it at random.",
+"Suis le classement":"Follow the standings",": les points et les projections se recalculent avec ton pointage.":": points and projections are recalculated with your scoring.",
+"Questions fréquentes":"Frequently asked questions",
+"Est-ce gratuit ?":"Is it free?","Oui, la ligue est gratuite pour le moment.":"Yes, leagues are free for now.",
+"Mes amis doivent-ils avoir un compte ?":"Do my friends need an account?","Oui, mais il suffit d’un compte Google, Facebook ou d’un courriel et d’un mot de passe, créé en quelques secondes.":"Yes, but a Google or Facebook account, or an email and password, is enough, and takes seconds to create.",
+"D’où viennent les statistiques ?":"Where do the stats come from?","Elles sont tirées des statistiques publiques de la LNH et mises à jour périodiquement. Les projections sont une estimation, pas une garantie.":"They come from public NHL statistics and are updated periodically. Projections are an estimate, not a guarantee.",
+"Peut-on modifier le pointage en cours de saison ?":"Can the scoring be changed during the season?","Oui, le commissaire peut le modifier dans l’onglet Réglages, et les points sont recalculés pour toute la ligue.":"Yes, the commissioner can change it in the Settings tab, and points are recalculated for the whole league.",
+"Quels formats de ligue existent ?":"What league formats are there?","Classique (repêchage en serpentin), dynastie (chaque équipe garde des keepers et le repêchage complète les alignements) et pool par boîtes (chaque participant choisit un joueur par boîte, idéal pour un pool d’entreprise).":"Classic (snake draft), dynasty (each team keeps keepers and the draft fills the lineups) and box pool (each participant picks one player per box, ideal for an office pool).",
+"Un ami ne peut plus rejoindre la ligue.":"A friend can no longer join the league.","Les inscriptions ferment au début du repêchage, ou quand la ligue est complète.":"Registration closes when the draft starts, or when the league is full.",
+"Programme Premium":"Premium program","En préparation. Rien n’est à payer aujourd’hui : la ligue est gratuite.":"In the works. Nothing to pay today: leagues are free.",
+"Gratuit":"Free","Création de ligues":"League creation","Repêchage en serpentin":"Snake draft","Classement et projections":"Standings and projections",
+"Premium (à venir)":"Premium (coming soon)","Prix à déterminer":"Price to be determined","Idées envisagées : ligues plus grandes, échanges entre équipes, statistiques avancées":"Ideas under consideration: larger leagues, trades between teams, advanced stats","Ces fonctions ne sont pas garanties":"These features are not guaranteed",
+"Ça t’intéresse ? Dis-le-nous, ça nous aide à décider quoi construire.":"Interested? Tell us, it helps us decide what to build.","Me tenir au courant":"Keep me posted","L’adresse de contact n’est pas encore configurée.":"The contact address isn’t configured yet.",
+"Intérêt pour le programme Premium":"Interest in the Premium program",
+"Nous contacter":"Contact us","L’adresse de contact n’est pas encore configurée dans le site.":"The contact address isn’t configured in the site yet.",
+"Décris ce que tu faisais, ce que tu t’attendais à voir et ce que tu as vu. Les informations techniques (page, navigateur) sont ajoutées automatiquement.":"Describe what you were doing, what you expected to see and what you saw. Technical details (page, browser) are added automatically.",
+"Une question ou une suggestion ? Écris-nous. Ton application de courriel s’ouvrira avec le message prêt à envoyer.":"A question or a suggestion? Write to us. Your email app will open with the message ready to send.",
+"Ton nom":"Your name","Sujet":"Subject","Message":"Message","Ouvrir mon courriel":"Open my email","Problème : ":"Problem: ","Mon équipe":"My team","Impossible de démarrer":"Could not start the site","Ma ligue":"My league",
+"Politique de confidentialité":"Privacy policy","Modèle de texte, à faire relire et adapter par toi avant de t’en servir officiellement.":"Template text, to be reviewed and adapted by you before official use.",
+"Données recueillies.":"Data collected.","Lors de la connexion, nous recevons ton nom et ton adresse courriel (par Google, Facebook ou le formulaire de courriel). Nous enregistrons aussi les données de tes ligues : noms d’équipes, réglages et choix de repêchage.":"When you sign in, we receive your name and email address (from Google, Facebook or the email form). We also store your leagues’ data: team names, settings and draft picks.",
+"Utilisation.":"Use.","Ces données servent uniquement à faire fonctionner le site. Nous ne les vendons pas et ne les partageons pas à des fins publicitaires.":"This data is used only to run the site. We do not sell it or share it for advertising.",
+"Hébergement.":"Hosting.","Les données sont stockées chez Firebase (Google) et le site est servi par Cloudflare.":"Data is stored with Firebase (Google) and the site is served by Cloudflare.",
+"Suppression.":"Deletion.","Pour demander la suppression de ton compte et de tes données, écris-nous par la page Contact.":"To request deletion of your account and data, write to us through the Contact page.",
+"Contact.":"Contact.","adresse à configurer":"address to be configured",
+"Dessin d’une patinoire":"Drawing of a hockey rink",
+"Informations techniques :":"Technical details:","Page : ":"Page: ","Navigateur : ":"Browser: ","Connecté : ":"Signed in: ","non":"no","anonyme":"anonymous"
+};
+var UN={attaquant:["forward","forwards"],"défenseur":["defenseman","defensemen"],gardien:["goalie","goalies"]};
+var UNP={Attaquant:"Forward","Défenseur":"Defenseman",Gardien:"Goalie"};
+var R=[
+[/^(\d+) équipe\(s\)$/,function(m){return m[1]+" team(s)"}],
+[/^Choix (\d+) sur (\d+)$/,function(m){return"Pick "+m[1]+" of "+m[2]}],
+[/^ronde (\d+)$/,function(m){return"round "+m[1]}],
+[/^(.*) est au choix$/,function(m){return m[1]+" is on the clock"}],
+[/^(\d+) \/ (\d+) boîtes complétées$/,function(m){return m[1]+" / "+m[2]+" boxes completed"}],
+[/^Boîte (\d+)$/,function(m){return"Box "+m[1]}],
+[/^(Attaquant|Défenseur|Gardien) (\d+)$/,function(m){return UNP[m[1]]+" "+m[2]}],
+[/^Par équipe : (.*?)( \(keepers inclus\))?$/,function(m){return"Per team: "+m[1].split(", ").map(function(x){var q=x.match(/^(\d+) (attaquant|défenseur|gardien)(s?)$/);return q?q[1]+" "+UN[q[2]][+q[1]===1?0:1]:x}).join(", ")+(m[2]?" (keepers included)":"")}],
+[/^(Attaquant|Défenseur|Gardien)s par équipe$/,function(m){return {Attaquant:"Forwards",Défenseur:"Defensemen",Gardien:"Goalies"}[m[1]]+" per team"}],
+[/^Boîtes de (attaquant|défenseur|gardien)s$/,function(m){return {attaquant:"Forward",défenseur:"Defensemen",gardien:"Goalie"}[m[1]]+" boxes"}],
+[/^Le repêchage n’a pas commencé\. (\d+) équipe\(s\) inscrite\(s\)\.(?: (\d+) keeper\(s\) déjà choisi\(s\) : ils sont conservés, et le repêchage ne servira qu’à compléter les alignements\.)?$/,function(m){return"The draft hasn’t started. "+m[1]+" team(s) registered."+(m[2]!==undefined?" "+m[2]+" keeper(s) already chosen: they are kept, and the draft will only fill out the lineups.":"")}],
+[/^(Ordre défini par toi\.|Aucun ordre défini : il sera tiré au hasard\.) Le repêchage est en serpentin : l’ordre s’inverse à chaque tour\.$/,function(m){return(m[1][0]==="O"?"Order set by you.":"No order set: it will be drawn at random.")+" The draft is a snake: the order reverses every round."}],
+[/^keepers choisis(?: · verrouillés \(le repêchage a commencé\))?\.$/,function(m){return"keepers selected"+(m[0].indexOf("verrouillés")>-1?" · locked (the draft has started)":"")+"."}],
+[/^Gardé par (.*)$/,function(m){return"Kept by "+m[1]}],
+[/^Les boîtes ne sont pas encore créées\. Elles sont formées à partir du classement actuel des joueurs : chaque boîte contient (\d+) joueurs du même poste, des meilleurs aux moins bons\.$/,function(m){return"The boxes haven’t been created yet. They are built from the current player rankings: each box holds "+m[1]+" players of the same position, from best to weakest."}],
+[/^Format : (.*)$/,function(m){return"Format: "+t0(m[1])}],
+[/^Envoie ce lien : en l’ouvrant et en se connectant, ils peuvent rejoindre la ligue( \(fermée\))?\.$/,function(m){return"Send this link: by opening it and signing in, they can join the league"+(m[1]?" (closed)":"")+"."}],
+[/^(Équipes|Participants) \((\d+) \/ (\d+)\)$/,function(m){return(m[1]==="Équipes"?"Teams":"Participants")+" ("+m[2]+" / "+m[3]+")"}],
+[/^projeté en fin de saison : (.*)$/,function(m){return"projected end of season: "+m[1]}],
+[/^Source des données : (.*)\.$/,function(m){return"Data source: "+t0(m[1])+"."}],
+[/^projections du (.*), (\d+) joueurs$/,function(m){return"projections from "+m[1]+", "+m[2]+" players"}],
+[/^joueurs fictifs, (.*)$/,function(m){return"sample players, "+t0(m[1])}],
+[/^fichier introuvable \(erreur (\d+)\)$/,function(m){return"file not found (error "+m[1]+")"}],
+[/^Cette ligue est complète \((\d+) équipes\)\.$/,function(m){return"This league is full ("+m[1]+" teams)."}],
+[/^Commissaire : (.*) · (\d+) \/ (\d+) équipes\.$/,function(m){return"Commissioner: "+m[1]+" · "+m[2]+" / "+m[3]+" teams."}],
+[/^Rejoindre « (.*) »$/,function(m){return"Join “"+m[1]+"”"}],
+[/^Ce lien est invalide, ou tu n’y as pas accès( \(.*\))?\.$/,function(m){return"This link is invalid, or you don’t have access"+(m[1]||"")+"."}],
+[/^Le maximum doit être entre (\d+) et (\d+)\.$/,function(m){return"The maximum must be between "+m[1]+" and "+m[2]+"."}]
+];
+function t0(s){
+  if(Object.prototype.hasOwnProperty.call(D,s))return D[s];
+  var i,m;
+  for(i=0;i<R.length;i++){m=s.match(R[i][0]);if(m)return R[i][1](m)}
+  if(s.indexOf(" · ")>-1){var parts=s.split(" · "),out=parts.map(t0);return out.join(" · ")}
+  m=s.match(/^(.*) \(([^()]*)\)(\.?)$/);
+  if(m){var a=t0(m[1]),b=t0(m[2]);if(a!==m[1]||b!==m[2])return a+" ("+b+")"+m[3]}
+  return s;
+}
+W.tr=function(s){
+  if(W.LANG==="fr"||s==null||typeof s!=="string")return s;
+  var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  if(!m[2])return s;
+  return m[1]+t0(m[2])+m[3];
+};
+
+/* Traduction du DOM : le texte français d'origine est gardé sur chaque noeud pour pouvoir changer de langue. */
+var SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1},ATTR=["aria-label","placeholder","title","alt"];
+function doText(n){
+  if(n._fr===undefined||n.data!==n._en)n._fr=n.data;
+  var o=W.tr(n._fr);n._en=o;if(n.data!==o)n.data=o;
+}
+function doAttrs(el){
+  for(var i=0;i<ATTR.length;i++){
+    var a=ATTR[i];if(!el.hasAttribute(a))continue;
+    el._fa=el._fa||{};el._ea=el._ea||{};
+    var cur=el.getAttribute(a);
+    if(el._fa[a]===undefined||cur!==el._ea[a])el._fa[a]=cur;
+    var o=W.tr(el._fa[a]);el._ea[a]=o;if(cur!==o)el.setAttribute(a,o);
+  }
+}
+function walk(n){
+  if(n.nodeType===3){doText(n);return}
+  if(n.nodeType!==1||SKIP[n.nodeName])return;
+  doAttrs(n);
+  for(var c=n.firstChild;c;c=c.nextSibling)walk(c);
+}
+var oc=W.confirm.bind(W);W.confirm=function(m){return oc(W.tr(m))};
+function buttons(){
+  ["en","fr"].forEach(function(l){var b=document.getElementById("l-"+l);if(b){b.classList.toggle("on",W.LANG===l);b.setAttribute("aria-pressed",W.LANG===l?"true":"false")}});
+}
+W.setLang=function(l){
+  if(l!=="en"&&l!=="fr")return;
+  W.LANG=l;try{localStorage.setItem(SK,l)}catch(e){}
+  document.documentElement.lang=l;
+  walk(document.body);buttons();
+  if(W.__rerender)W.__rerender();
+};
+document.documentElement.lang=lang;
+walk(document.body);buttons();
+new MutationObserver(function(ms){
+  for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++)walk(a[j])}
+}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 <script type="module">
 const firebaseConfig = {
   apiKey: "AIzaSyC_TqKD8RtIcMKucWCPS0A-ZAHpdBaKMLo",
@@ -146,7 +332,7 @@ let app,auth,db,user=null,P=[],srcLabel="",PM={},keepTarget="",mine=[],unL=null,
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace(".",",");
+const fmt=n=>{const x=(Math.round(n*10)/10).toFixed(1);return window.LANG==="fr"?x.replace(".",","):x};
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",4000)}
 async function guard(fn,msg){if(busy)return;busy=true;render();try{await fn()}catch(e){toast(msg+(e&&(e.message||e.code)?" ("+(e.message||e.code)+")":""))}finally{busy=false;render()}}
 
@@ -231,7 +417,7 @@ window.createLeague=()=>{
     const max=Math.min(boites?200:12,Math.max(2,Math.round(v.max)));
     const caps={A:Math.max(0,Math.round(v.A)),D:Math.max(0,Math.round(v.D)),G:Math.max(0,Math.round(v.G))};
     const r=rounds({caps});if(r<1)throw new Error("il faut au moins un joueur par équipe");
-    const team=v.team||(user.displayName||"Mon équipe");
+    const team=v.team||(user.displayName||tr("Mon équipe"));
     const ref=await addDoc(collection(db,"leagues"),{name:v.name,format:v.fmt,ownerUid:user.uid,ownerName:user.displayName||user.email||"",max,caps,sc:v.sc,status:"open",order:[],picks:[],
       keepers:{},keepersMax:Math.max(0,Math.min(r,Math.round(v.km))),entries:{},boxes:[],boxSize:Math.max(2,Math.min(12,Math.round(v.bs))),
       members:{[user.uid]:{team,by:user.displayName||user.email||""}},memberUids:[user.uid],createdAt:Date.now()});
@@ -239,7 +425,7 @@ window.createLeague=()=>{
   },"Création impossible");
 };
 
-window.join=()=>{const t=$("jt").value.trim();guard(()=>updateDoc(lref,{["members."+user.uid]:{team:t||user.displayName||"Mon équipe",by:user.displayName||user.email||""},memberUids:arrayUnion(user.uid)}),"Impossible de rejoindre")};
+window.join=()=>{const t=$("jt").value.trim();guard(()=>updateDoc(lref,{["members."+user.uid]:{team:t||user.displayName||tr("Mon équipe"),by:user.displayName||user.email||""},memberUids:arrayUnion(user.uid)}),"Impossible de rejoindre")};
 window.startDraft=()=>guard(()=>runTransaction(db,async tx=>{
   const c=(await tx.get(lref)).data();if(c.memberUids.length<2)throw new Error("il faut au moins 2 équipes");
   let o=(c.customOrder||[]).filter(u=>c.memberUids.includes(u));
@@ -399,13 +585,13 @@ function vReglages(){
   h+='<div class="card"><strong>Inviter des amis</strong><p class="muted">Envoie ce lien : en l’ouvrant et en se connectant, ils peuvent rejoindre la ligue'+(open?'':' (fermée)')+'.</p><div class="row"><input id="lk" class="link" readonly value="'+esc(link())+'" onfocus="this.select()"><button class="btn" onclick="copyLink()">Copier le lien</button></div></div>';
   h+='<div class="card"><strong>'+(F==="boites"?'Participants':'Équipes')+' ('+L.memberUids.length+' / '+L.max+')</strong><ul>'+L.memberUids.map(u=>'<li>'+teamName(u)+' <span class="muted">· '+esc(L.members[u].by)+(u===L.ownerUid?' · commissaire':'')+'</span></li>').join('')+'</ul></div>';
   h+='<div class="card"><strong>Pointage</strong>'+(own?'':'<p class="muted">Seul le commissaire peut le modifier.</p>')+'<div class="grid" style="margin-top:10px">'+Object.keys(DEF_SC).map(x=>nf("sc."+x,SCL[x],k[x],0.1,dis)).join('')+'</div></div>';
-  h+='<div class="card"><strong>Ligue</strong><div class="grid" style="margin-top:10px"><label class="f">Nom<input value="'+esc(L.name)+'" maxlength="40"'+dis+' onchange="setF(\'name\',this.value.trim()||\'Ma ligue\')"></label>'+
+  h+='<div class="card"><strong>Ligue</strong><div class="grid" style="margin-top:10px"><label class="f">Nom<input value="'+esc(L.name)+'" maxlength="40"'+dis+' onchange="setF(\'name\',this.value.trim()||tr(\'Ma ligue\'))"></label>'+
     '<label class="f">'+(F==="boites"?'Participants max':'Équipes max')+'<input type="number" value="'+L.max+'"'+(own&&open?'':' disabled')+' onchange="setMax(this)"></label>'+
     Object.keys(POS).map(c=>'<label class="f">'+(F==="boites"?'Boîtes de '+POS[c].toLowerCase()+'s':POS[c]+'s par équipe')+'<input type="number" value="'+capsOf(L)[c]+'"'+lockCaps+' onchange="setCap(\''+c+'\',this)"></label>').join('')+
     (F==="dynasty"?'<label class="f">Keepers max par équipe<input type="number" value="'+L.keepersMax+'"'+(own&&open?'':' disabled')+' onchange="setN(\'keepersMax\',this)"></label>':'')+
     (F==="boites"?'<label class="f">Joueurs par boîte<input type="number" value="'+L.boxSize+'"'+(own&&open&&!bx?'':' disabled')+' onchange="setN(\'boxSize\',this)"></label>':'')+'</div>'+
     (own&&!open&&F!=="boites"?'<p class="muted">Les équipes et les postes ne sont plus modifiables après le début du repêchage.</p>':'')+'</div>';
-  h+='<div class="card"><label class="f">Mon nom d’équipe<input value="'+esc(L.members[user.uid].team)+'" maxlength="24" onchange="setF(\'members.'+user.uid+'.team\',this.value.trim()||\'Mon équipe\')"></label></div>';
+  h+='<div class="card"><label class="f">Mon nom d’équipe<input value="'+esc(L.members[user.uid].team)+'" maxlength="24" onchange="setF(\'members.'+user.uid+'.team\',this.value.trim()||tr(\'Mon équipe\'))"></label></div>';
   if(own)h+='<div class="row">'+(F==="boites"?(open&&bx?'<button class="btn alt" onclick="regenBoxes()">Recréer les boîtes</button>':''):(open?'':'<button class="btn alt" onclick="resetLeague()">Recommencer le repêchage</button>'))+'<button class="btn alt" onclick="delLeague()">Supprimer la ligue</button></div>';
   return h;
 }
@@ -428,13 +614,13 @@ function vAide(){
 }
 function vPremium(){
   return'<h2>Programme Premium</h2><p class="muted">En préparation. Rien n’est à payer aujourd’hui : la ligue est gratuite.</p><div class="plans"><div class="card plan"><strong>Gratuit</strong><div class="price">0 $</div><ul><li>Création de ligues</li><li>Repêchage en serpentin</li><li>Classement et projections</li></ul></div><div class="card plan hot"><strong>Premium (à venir)</strong><div class="price">Prix à déterminer</div><ul><li>Idées envisagées : ligues plus grandes, échanges entre équipes, statistiques avancées</li><li>Ces fonctions ne sont pas garanties</li></ul></div></div>'+
-   '<div class="card"><p>Ça t’intéresse ? Dis-le-nous, ça nous aide à décider quoi construire.</p>'+(mailOk()?'<a class="btn" style="text-decoration:none" href="'+mail("Intérêt pour le programme Premium")+'">Me tenir au courant</a>':'<p class="muted">L’adresse de contact n’est pas encore configurée.</p>')+'</div>';
+   '<div class="card"><p>Ça t’intéresse ? Dis-le-nous, ça nous aide à décider quoi construire.</p>'+(mailOk()?'<a class="btn" style="text-decoration:none" href="'+mail(tr("Intérêt pour le programme Premium"))+'">Me tenir au courant</a>':'<p class="muted">L’adresse de contact n’est pas encore configurée.</p>')+'</div>';
 }
 function vContact(kind){
   const p=kind==="probleme";
   return'<h2>'+(p?'Signaler un problème':'Nous contacter')+'</h2><div class="card">'+(mailOk()?'':'<p style="color:var(--red)"><strong>L’adresse de contact n’est pas encore configurée dans le site.</strong></p>')+
    '<p>'+(p?'Décris ce que tu faisais, ce que tu t’attendais à voir et ce que tu as vu. Les informations techniques (page, navigateur) sont ajoutées automatiquement.':'Une question ou une suggestion ? Écris-nous. Ton application de courriel s’ouvrira avec le message prêt à envoyer.')+'</p>'+
-   '<label class="f">Ton nom<input id="mn" maxlength="60" value="'+esc(user?user.displayName||"":"")+'"></label><label class="f" style="margin-top:10px">Sujet<input id="ms" maxlength="100" value="'+(p?'Problème : ':'')+'"></label><label class="f" style="margin-top:10px">Message<textarea id="mm" rows="6"></textarea></label>'+
+   '<label class="f">Ton nom<input id="mn" maxlength="60" value="'+esc(user?user.displayName||"":"")+'"></label><label class="f" style="margin-top:10px">Sujet<input id="ms" maxlength="100" value="'+(p?tr('Problème : '):'')+'"></label><label class="f" style="margin-top:10px">Message<textarea id="mm" rows="6"></textarea></label>'+
    '<div class="row" style="margin-top:12px"><button class="btn" onclick="sendMail('+(p?1:0)+')" '+(mailOk()?'':'disabled')+'>Ouvrir mon courriel</button></div></div>';
 }
 function vConf(){
@@ -442,7 +628,7 @@ function vConf(){
 }
 window.sendMail=p=>{
   const m=$("mm").value.trim();if(!m)return toast("Écris ton message.");
-  const body=m+"\n\n— "+($("mn").value.trim()||"anonyme")+(p?"\n\nInformations techniques :\nPage : "+location.href+"\nNavigateur : "+navigator.userAgent+"\nConnecté : "+(user?(user.email||user.displayName):"non"):"");
+  const body=m+"\n\n— "+($("mn").value.trim()||tr("anonyme"))+(p?"\n\n"+tr("Informations techniques :")+"\n"+tr("Page : ")+location.href+"\n"+tr("Navigateur : ")+navigator.userAgent+"\n"+tr("Connecté : ")+(user?(user.email||user.displayName):tr("non")):"");
   location.href=mail($("ms").value.trim()||"Ligue Fantôme")+"&body="+encodeURIComponent(body);
 };
 
@@ -451,7 +637,7 @@ function render(){
   $("who").innerHTML=user?esc(user.displayName||user.email||"")+'<button onclick="logout()">Se déconnecter</button>':'<a href="#/ligues" style="color:#fff">Se connecter</a>';
   const h=location.hash||"#/";
   $("gnav").innerHTML=GN.map(([r,l])=>'<a href="'+r+'" class="'+(h===r||(r==="#/ligues"&&h.startsWith("#/l/"))?'on':'')+'">'+l+'</a>').join('');
-  $("foot").innerHTML='<a href="#/confidentialite">Confidentialité</a> · <a href="#/contact">Contact</a> · <a href="#/probleme">Signaler un problème</a><br>Projet indépendant, non affilié à la LNH.';
+  $("foot").innerHTML='<a href="#/confidentialite">Confidentialité</a> · <a href="#/contact">Contact</a> · <a href="#/probleme">Signaler un problème</a><br>Projet indépendant, non affilié à la LNH.<br><span>Données historiques des saisons passées :</span> <a href="https://moneypuck.com" target="_blank" rel="noopener">MoneyPuck.com</a>';
   $("nav").innerHTML="";
   const A=$("app");
   const pub={"#/":vAccueil,"#/aide":vAide,"#/premium":vPremium,"#/contact":()=>vContact("contact"),"#/probleme":()=>vContact("probleme"),"#/confidentialite":vConf};
@@ -471,6 +657,7 @@ function render(){
   A.innerHTML='<p class="muted" style="margin:0 0 6px">'+esc(L.name)+' · '+FSHORT[F]+'</p>'+{classement:vClassement,repechage:vRepechage,keepers:vKeepers,boites:vBoites,reglages:vReglages}[tab]();
 }
 
+window.__rerender=()=>render();
 function route(){
   if(unL){unL();unL=null}
   L=null;lerr="";lref=null;
