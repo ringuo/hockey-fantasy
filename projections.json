@@ -1,6 +1,6 @@
 {
   "season": "20262027",
-  "generatedAt": "2026-12-07T21:01:33.925Z",
+  "generatedAt": "2026-12-07T21:07:58.562Z",
   "scoring": {
     "G": 3,
     "A": 2,
@@ -899,6 +899,30 @@
       "projectedSeason": 294.9
     },
     {
+      "id": 8481519,
+      "name": "Spencer Knight",
+      "pos": "G",
+      "team": "CHI",
+      "gp": 24,
+      "birth": "2001-04-19",
+      "season": {
+        "a": 10,
+        "b": 628,
+        "c": 76
+      },
+      "rest": {
+        "a": 21.9,
+        "b": 1078.7,
+        "c": 117.4
+      },
+      "seasonPoints": 89.6,
+      "pointsPerGame": 4.53,
+      "remainingTeamGames": 53,
+      "expectedGames": 41,
+      "projectedRest": 186,
+      "projectedSeason": 275.6
+    },
+    {
       "id": 8482661,
       "name": "Jesper Wallstedt",
       "pos": "G",
@@ -945,30 +969,6 @@
       "expectedGames": 52.2,
       "projectedRest": 185.8,
       "projectedSeason": 293
-    },
-    {
-      "id": 8481519,
-      "name": "Spencer Knight",
-      "pos": "G",
-      "team": "CHI",
-      "gp": 24,
-      "birth": "2001-04-19",
-      "season": {
-        "a": 10,
-        "b": 627,
-        "c": 76
-      },
-      "rest": {
-        "a": 21.9,
-        "b": 1078.1,
-        "c": 117.4
-      },
-      "seasonPoints": 89.4,
-      "pointsPerGame": 4.53,
-      "remainingTeamGames": 53,
-      "expectedGames": 41,
-      "projectedRest": 185.8,
-      "projectedSeason": 275.2
     },
     {
       "id": 8483516,
@@ -1451,6 +1451,30 @@
       "projectedSeason": 238.3
     },
     {
+      "id": 8481617,
+      "name": "Vasily Podkolzin",
+      "pos": "A",
+      "team": "EDM",
+      "gp": 32,
+      "birth": "2001-06-24",
+      "season": {
+        "a": 17,
+        "b": 11,
+        "c": 63
+      },
+      "rest": {
+        "a": 28.9,
+        "b": 21.1,
+        "c": 96.4
+      },
+      "seasonPoints": 98.2,
+      "pointsPerGame": 3.22,
+      "remainingTeamGames": 52,
+      "expectedGames": 52,
+      "projectedRest": 167.6,
+      "projectedSeason": 265.8
+    },
+    {
       "id": 8484803,
       "name": "Trevor Connelly",
       "pos": "A",
@@ -1521,30 +1545,6 @@
       "expectedGames": 52,
       "projectedRest": 166.8,
       "projectedSeason": 278
-    },
-    {
-      "id": 8481617,
-      "name": "Vasily Podkolzin",
-      "pos": "A",
-      "team": "EDM",
-      "gp": 32,
-      "birth": "2001-06-24",
-      "season": {
-        "a": 17,
-        "b": 11,
-        "c": 62
-      },
-      "rest": {
-        "a": 28.9,
-        "b": 21.1,
-        "c": 93.1
-      },
-      "seasonPoints": 97.8,
-      "pointsPerGame": 3.2,
-      "remainingTeamGames": 52,
-      "expectedGames": 52,
-      "projectedRest": 166.3,
-      "projectedSeason": 264.1
     },
     {
       "id": 8478483,
@@ -2971,20 +2971,20 @@
       "birth": "2001-12-27",
       "season": {
         "a": 14,
-        "b": 437,
+        "b": 436,
         "c": 49
       },
       "rest": {
         "a": 19.1,
-        "b": 709.2,
+        "b": 708.6,
         "c": 84.8
       },
-      "seasonPoints": 94.4,
+      "seasonPoints": 94.2,
       "pointsPerGame": 4.56,
       "remainingTeamGames": 52,
       "expectedGames": 29.3,
-      "projectedRest": 133.4,
-      "projectedSeason": 227.8
+      "projectedRest": 133.3,
+      "projectedSeason": 227.5
     },
     {
       "id": 8483457,
@@ -16259,30 +16259,6 @@
       "projectedSeason": 37.5
     },
     {
-      "id": 8474013,
-      "name": "Ian Cole",
-      "pos": "D",
-      "team": "CHI",
-      "gp": 31,
-      "birth": "1989-02-21",
-      "season": {
-        "a": 0,
-        "b": 1,
-        "c": 22
-      },
-      "rest": {
-        "a": 0.3,
-        "b": 5.3,
-        "c": 36.5
-      },
-      "seasonPoints": 10.8,
-      "pointsPerGame": 0.5,
-      "remainingTeamGames": 53,
-      "expectedGames": 53,
-      "projectedRest": 26.2,
-      "projectedSeason": 37
-    },
-    {
       "id": 8482759,
       "name": "Viljami Marjala",
       "pos": "A",
@@ -16609,7 +16585,7 @@
       "rest": {
         "a": 0.9,
         "b": 4.1,
-        "c": 36.1
+        "c": 36
       },
       "seasonPoints": 12.8,
       "pointsPerGame": 0.87,
@@ -16617,6 +16593,30 @@
       "expectedGames": 29.1,
       "projectedRest": 25.1,
       "projectedSeason": 37.9
+    },
+    {
+      "id": 8474013,
+      "name": "Ian Cole",
+      "pos": "D",
+      "team": "CHI",
+      "gp": 31,
+      "birth": "1989-02-21",
+      "season": {
+        "a": 0,
+        "b": 1,
+        "c": 21
+      },
+      "rest": {
+        "a": 0.3,
+        "b": 5.3,
+        "c": 33.4
+      },
+      "seasonPoints": 10.4,
+      "pointsPerGame": 0.47,
+      "remainingTeamGames": 53,
+      "expectedGames": 53,
+      "projectedRest": 25,
+      "projectedSeason": 35.4
     },
     {
       "id": 8476624,
@@ -18841,7 +18841,7 @@
       "rest": {
         "a": 2,
         "b": 1.6,
-        "c": 22
+        "c": 22.1
       },
       "seasonPoints": 2,
       "pointsPerGame": 1.16,
@@ -19009,7 +19009,7 @@
       "rest": {
         "a": 1.7,
         "b": 2.8,
-        "c": 17.7
+        "c": 17.8
       },
       "seasonPoints": 0,
       "pointsPerGame": 1.1,
@@ -19081,7 +19081,7 @@
       "rest": {
         "a": 1.3,
         "b": 3.1,
-        "c": 18.9
+        "c": 18.8
       },
       "seasonPoints": 0.8,
       "pointsPerGame": 1.06,
@@ -19156,7 +19156,7 @@
         "c": 19.2
       },
       "seasonPoints": 0.8,
-      "pointsPerGame": 1.07,
+      "pointsPerGame": 1.06,
       "remainingTeamGames": 54,
       "expectedGames": 16.2,
       "projectedRest": 17.3,
@@ -19297,7 +19297,7 @@
       "rest": {
         "a": 1,
         "b": 3.5,
-        "c": 17.2
+        "c": 17.1
       },
       "seasonPoints": 0.4,
       "pointsPerGame": 1.06,
