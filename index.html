@@ -352,7 +352,7 @@ async function loadPlayers(){
   let j=null,why="";
   try{const r=await fetch("projections.json",{cache:"no-store"});if(!r.ok)why="fichier introuvable (erreur "+r.status+")";else j=await r.json()}catch(e){why="lecture impossible"}
   const all=(j&&j.players)||[];
-  const rows=all.filter(p=>p.id!=null&&p.name&&p.pos&&((p.season&&p.rest)||(p.seasonPoints!=null&&p.projectedRest!=null))).sort((a,b)=>b.projectedRest-a.projectedRest).slice(0,500);
+  const rows=all.filter(p=>p.id!=null&&p.name&&p.pos&&((p.season&&p.rest)||(p.seasonPoints!=null&&p.projectedRest!=null))).sort((a,b)=>b.projectedRest-a.projectedRest).slice(0,1500);
   if(rows.length){srcLabel="projections du "+((j.generatedAt||"").slice(0,10)||"fichier")+", "+rows.length+" joueurs";
     return rows.map(p=>p.season&&p.rest?{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:+p.season.a||0,b:+p.season.b||0,c:+p.season.c||0,ra:+p.rest.a||0,rb:+p.rest.b||0,rc:+p.rest.c||0}:{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:0,b:0,c:0,ra:0,rb:0,rc:0,fs:+p.seasonPoints||0,fr:+p.projectedRest||0})}
   srcLabel="joueurs fictifs, "+(why||"fichier invalide");return demoPlayers();
