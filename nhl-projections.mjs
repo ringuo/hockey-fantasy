@@ -43,23 +43,47 @@ export function currentSeasonId(d = new Date()) {
 
 /* ------------------------------ Récupération ------------------------------ */
 
-async function getJson(url, tries = 3) {
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+let lastCall = 0;
+// Appels espacés (~250 ms) et, si l'API répond 429 (trop de requêtes), attente de plus en plus longue.
+async function getJson(url, tries = 8) {
   for (let t = 1; ; t++) {
+    const wait = lastCall + 250 - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastCall = Date.now();
     try {
       const r = await fetch(url);
+      if (r.status === 429 || r.status >= 500) {
+        const ra = Number(r.headers?.get?.("retry-after"));
+        const err = new Error(`HTTP ${r.status}`); err.retryMs = (ra > 0 ? ra * 1000 : 3000 * t); throw err;
+      }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r.json();
     } catch (e) {
       if (t >= tries) throw new Error(`${url} -> ${e.message}`);
-      await new Promise((res) => setTimeout(res, 500 * t));
+      const ms = e.retryMs ?? 500 * t;
+      if (e.retryMs) console.log(`  L'API demande de ralentir (${e.message}), nouvel essai dans ${Math.round(ms / 1000)} s...`);
+      await sleep(ms);
     }
   }
 }
 
+// L'API limite maintenant chaque réponse (100 lignes) : on lit page par page jusqu'à la fin.
 async function summary(kind, season, extra = "") {
   const exp = encodeURIComponent(`seasonId=${season} and gameTypeId=2${extra}`);
-  const j = await getJson(`${STATS}/${kind}/summary?limit=-1&cayenneExp=${exp}`);
-  return j.data ?? [];
+  const sort = encodeURIComponent('[{"property":"playerId","direction":"ASC"}]');
+  const PAGE = 100, out = [], seen = new Set();
+  for (let start = 0; start < 5000; start += PAGE) {
+    const base = `${STATS}/${kind}/summary?limit=${PAGE}&start=${start}`;
+    let j;
+    try { j = await getJson(`${base}&sort=${sort}&cayenneExp=${exp}`); }
+    catch (e) { if (start > 0) throw e; j = await getJson(`${base}&cayenneExp=${exp}`); } // sans tri si refusé
+    const rows = j.data ?? [];
+    let fresh = 0;
+    for (const r of rows) if (!seen.has(r.playerId)) { seen.add(r.playerId); out.push(r); fresh++; }
+    if (rows.length < PAGE || fresh === 0 || (j.total && out.length >= j.total)) break;
+  }
+  return out;
 }
 
 const lastTeam = (s) => String(s ?? "").split(",").pop().trim();
