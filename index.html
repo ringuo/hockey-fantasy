@@ -96,7 +96,21 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 .cl .clr{cursor:pointer}.cl .clr.me td{background:var(--hov)}.cl .clr.lead td{border-top:2px solid var(--brass)}
 .cl td.best{color:var(--accent);font-weight:700}.cl .cld td{background:var(--bg);padding-top:6px;padding-bottom:10px}
 .cl th,.cl td{white-space:nowrap}.cl .cld td{white-space:normal}.cl .sm{display:none}
-@media(max-width:600px){.cl th,.cl td{padding:9px 6px;font-size:13px}.cl .rank{font-size:22px}.cl .hm{display:none}.cl .lg{display:none}.cl .sm{display:inline}}
+table.rk{table-layout:fixed}
+.rk th,.rk td{height:48px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;line-height:1.2}
+.rk tbody tr{cursor:pointer}.rk tbody tr:hover,.rk tbody tr:focus{background:color-mix(in srgb,var(--navy2) 8%,transparent);outline:none}
+.pmv{position:fixed;inset:0;z-index:80;background:rgba(5,12,25,.6);display:flex;align-items:flex-end;justify-content:center}
+.pmb{background:var(--card);color:var(--ink);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;scrollbar-width:none}
+.pmb::-webkit-scrollbar{display:none}
+@media(min-width:700px){.pmv{align-items:center}.pmb{border-radius:18px}}
+.pmh{position:relative;padding:20px 18px 16px;color:#fff;display:flex;gap:14px;align-items:center;min-height:96px}
+.pmh h3{margin:0;font-family:var(--disp);font-size:30px;line-height:1.05;color:#fff}
+.pmh p{margin:2px 0 0;opacity:.9;font-size:14px}
+.pmh img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.2)}
+.pmx{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.28);color:#fff;border:0;border-radius:999px;width:34px;height:34px;font-size:20px;cursor:pointer}
+.pmc{padding:14px 18px 20px}.pmc table th,.pmc table td{padding:8px 6px;font-size:14px;white-space:nowrap}
+.pmc .n{text-align:right}
+@media(max-width:600px){.cl th,.cl td{padding:9px 6px;font-size:13px}.cl .rank{font-size:22px}.cl .hm,.rk .hm{display:none}.cl .lg{display:none}.cl .sm{display:inline}}
 
 /* ----- Tableau d'affichage : les chiffres sont la signature du site ----- */
 .lb{border-left:6px solid var(--line)}
@@ -929,11 +943,41 @@ function vVote_(V){
 function vRank(){
   const V=vVals(),q=stNorm(vQ),th=VJ&&VJ.theta?VJ.theta[vm]||{}:{};
   const rows=P.filter(p=>(vF==="ALL"||p.p===vF)&&(!q||stNorm(p.n).includes(q)||stNorm(p.t).includes(q))).sort((a,b)=>(V.get(b.id)||0)-(V.get(a.id)||0));
-  let h='<p class="muted" style="margin:0 0 8px"><b>'+rows.length+'</b> <span>joueurs</span></p><div class="scroll"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Poste</th><th class="n">Âge</th><th class="n">Valeur</th><th class="n">Votes</th></tr></thead><tbody>';
-  h+=rows.slice(0,vN).map((p,i)=>'<tr><td class="muted">'+(i+1)+'</td><td><strong>'+esc(p.n)+'</strong></td><td>'+esc(p.t)+'</td><td>'+POS[p.p]+'</td><td class="n">'+(vAge(p)||'—')+'</td><td class="n"><strong>'+fmt(V.get(p.id)||0)+'</strong></td><td class="n muted">'+(th[p.id]?th[p.id][1]:0)+'</td></tr>').join('')+'</tbody></table></div>';
+  let h='<p class="muted" style="margin:0 0 8px"><b>'+rows.length+'</b> <span>joueurs</span> · <span>Clique sur un joueur pour voir ses saisons.</span></p><div><table class="rk"><colgroup><col style="width:46px"><col><col style="width:68px"><col class="hm" style="width:110px"><col class="hm" style="width:56px"><col style="width:72px"><col style="width:64px"></colgroup><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th class="hm">Poste</th><th class="n hm">Âge</th><th class="n">Valeur</th><th class="n">Votes</th></tr></thead><tbody>';
+  h+=rows.slice(0,vN).map((p,i)=>'<tr tabindex="0" onclick="pmOpen(\''+esc(p.id)+'\')" onkeydown="if(event.key===\'Enter\')pmOpen(\''+esc(p.id)+'\')"><td class="muted">'+(i+1)+'</td><td><strong>'+esc(p.n)+'</strong></td><td>'+esc(p.t)+'</td><td class="hm">'+POS[p.p]+'</td><td class="n hm">'+(vAge(p)||'—')+'</td><td class="n"><strong>'+fmt(V.get(p.id)||0)+'</strong></td><td class="n muted">'+(th[p.id]?th[p.id][1]:0)+'</td></tr>').join('')+'</tbody></table></div>';
   if(rows.length>vN)h+='<div class="row" style="margin-top:12px"><button class="btn alt" onclick="vMore()">Afficher plus de joueurs</button></div>';
   return h;
 }
+const TC={ANA:["#F47A38","#B9975B"],BOS:["#FFB81C","#111111"],BUF:["#003087","#FCB514"],CGY:["#C8102E","#F1BE48"],CAR:["#CC0000","#111111"],CHI:["#CF0A2C","#111111"],COL:["#6F263D","#236192"],CBJ:["#002654","#CE1126"],DAL:["#006847","#8F8F8C"],DET:["#CE1126","#FFFFFF"],EDM:["#041E42","#FF4C00"],FLA:["#041E42","#C8102E"],LAK:["#111111","#A2AAAD"],MIN:["#154734","#A6192E"],MTL:["#AF1E2D","#192168"],NSH:["#FFB81C","#041E42"],NJD:["#CE1126","#111111"],NYI:["#00539B","#F47D30"],NYR:["#0038A8","#CE1126"],OTT:["#C52032","#C2912C"],PHI:["#F74902","#111111"],PIT:["#FCB514","#111111"],SEA:["#001628","#99D9D9"],SJS:["#006D75","#111111"],STL:["#002F87","#FCB514"],TBL:["#002868","#FFFFFF"],TOR:["#00205B","#FFFFFF"],UTA:["#6CACE4","#010101"],VAN:["#00205B","#00843D"],VGK:["#B4975A","#333F42"],WSH:["#041E42","#C8102E"],WPG:["#041E42","#004C97"]};
+const PHOTOS=false; // passe à true quand tu auras le droit d’utiliser les photos
+window.pmClose=()=>{const e=$("pmv");if(e)e.remove();document.body.style.overflow=""};
+window.pmOpen=async id=>{
+  const p=P.find(x=>x.id===id);if(!p)return;pmClose();
+  const c=TC[p.t]||["#0A1B33","#1F4FB4"];
+  const el=document.createElement("div");el.id="pmv";el.className="pmv";el.onclick=e=>{if(e.target===el)pmClose()};
+  const photo=PHOTOS&&/^\d+$/.test(p.id)?'<img alt="" src="https://assets.nhle.com/mugs/nhl/latest/'+esc(p.id)+'.png" onerror="this.remove()">':'';
+  el.innerHTML='<div class="pmb" role="dialog" aria-modal="true"><div class="pmh" style="background:linear-gradient(135deg,'+c[0]+' 0%,'+c[0]+' 55%,'+c[1]+' 140%)">'+photo+'<div><h3>'+esc(p.n)+'</h3><p>'+esc(p.t)+' · '+POS[p.p]+(vAge(p)?' · '+vAge(p)+' <span>ans</span>':'')+'</p></div><button class="pmx" onclick="pmClose()" aria-label="Fermer">×</button></div><div class="pmc" id="pmc"><p class="muted"><span>Chargement des saisons…</span></p></div></div>';
+  document.body.appendChild(el);document.body.style.overflow="hidden";
+  if(typeof applyLang==="function")try{applyLang(el)}catch(e){}
+  let h;
+  try{
+    if(!/^\d+$/.test(p.id))throw new Error("demo");
+    const r=await fetch("https://api-web.nhle.com/v1/player/"+p.id+"/landing");if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    const rows=(j.seasonTotals||[]).filter(x=>x.leagueAbbrev==="NHL"&&x.gameTypeId===2).sort((a,b)=>b.season-a.season).slice(0,8);
+    if(!rows.length)throw new Error("vide");
+    const ys=x=>String(x.season).slice(0,4)+"-"+String(x.season).slice(6);
+    const tn=x=>esc((x.teamName&&x.teamName.default)||"");
+    h=p.p==="G"
+     ?'<table><thead><tr><th>Saison</th><th>Équipe</th><th class="n">PJ</th><th class="n">V</th><th class="n">%A</th><th class="n">MBA</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+ys(x)+'</td><td>'+tn(x)+'</td><td class="n">'+(x.gamesPlayed||0)+'</td><td class="n">'+(x.wins||0)+'</td><td class="n">'+(x.savePctg!=null?x.savePctg.toFixed(3):'—')+'</td><td class="n">'+(x.goalsAgainstAvg!=null?x.goalsAgainstAvg.toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table>'
+     :'<table><thead><tr><th>Saison</th><th>Équipe</th><th class="n">PJ</th><th class="n">Buts</th><th class="n">Passes</th><th class="n">Pts</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+ys(x)+'</td><td>'+tn(x)+'</td><td class="n">'+(x.gamesPlayed||0)+'</td><td class="n">'+(x.goals||0)+'</td><td class="n">'+(x.assists||0)+'</td><td class="n"><strong>'+(x.points||0)+'</strong></td></tr>').join('')+'</tbody></table>';
+    h+='<p class="muted" style="font-size:12px;margin:10px 0 0"><span>PJ : matchs joués. V : victoires. %A : pourcentage d’arrêts. MBA : moyenne de buts accordés.</span></p>';
+  }catch(e){
+    h='<p class="muted"><span>Les saisons passées ne sont pas disponibles pour le moment.</span></p>';
+  }
+  const m=$("pmc");if(m){m.innerHTML=h;if(typeof applyLang==="function")try{applyLang(m)}catch(e){}}
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")pmClose()});
 function vControls(){
   const seg=(items,cur,fn)=>'<div class="seg" role="group">'+items.map(([k,l])=>'<button class="'+(cur===k?'on':'')+'" onclick="'+fn+'(\''+k+'\')">'+l+'</button>').join('')+'</div>';
   return{seg,top:'<div class="row">'+seg([["redraft","Redraft (cette saison)"],["dynasty","Dynasty (long terme)"]],vm,"vSetMode")+
