@@ -69,12 +69,12 @@ async function getJson(url, tries = 8) {
 }
 
 // L'API limite maintenant chaque réponse (100 lignes) : on lit page par page jusqu'à la fin.
-async function summary(kind, season, extra = "") {
+async function summary(kind, season, extra = "", endpoint = "summary") {
   const exp = encodeURIComponent(`seasonId=${season} and gameTypeId=2${extra}`);
   const sort = encodeURIComponent('[{"property":"playerId","direction":"ASC"}]');
   const PAGE = 100, out = [], seen = new Set();
   for (let start = 0; start < 5000; start += PAGE) {
-    const base = `${STATS}/${kind}/summary?limit=${PAGE}&start=${start}`;
+    const base = `${STATS}/${kind}/${endpoint}?limit=${PAGE}&start=${start}`;
     let j;
     try { j = await getJson(`${base}&sort=${sort}&cayenneExp=${exp}`); }
     catch (e) { if (start > 0) throw e; j = await getJson(`${base}&cayenneExp=${exp}`); } // sans tri si refusé
@@ -133,9 +133,17 @@ export async function fetchLeague(season = currentSeasonId()) {
   if (DEBUG) console.log("Exemple équipe :", tris[0], JSON.stringify(teams[tris[0]]));
   if (!tris.length) throw new Error("Aucune équipe reçue du classement : impossible de calculer les matchs restants.");
 
+  // Dates de naissance (pour l'âge, utilisé par le calculateur de valeurs dynasty). Facultatif.
+  const birth = new Map();
+  try {
+    const [bs, bg] = await Promise.all([summary("skater", season, "", "bios"), summary("goalie", season, "", "bios")]);
+    for (const r of [...bs, ...bg]) if (r.birthDate) birth.set(r.playerId, String(r.birthDate).slice(0, 10));
+    console.log(`  ${birth.size} dates de naissance reçues.`);
+  } catch (e) { console.warn("Âge indisponible (le calculateur dynasty utilisera l'âge inconnu) :", e.message); }
+
   const recent = new Map([...skR.map(normalizeSkater), ...glR.map(normalizeGoalie)].map((p) => [p.id, p]));
   const players = [...sk.map(normalizeSkater), ...gl.map(normalizeGoalie)]
-    .map((p) => ({ ...p, recent: recent.get(p.id) ?? null }));
+    .map((p) => ({ ...p, birth: birth.get(p.id) ?? null, recent: recent.get(p.id) ?? null }));
   return { season, players, teams };
 }
 
@@ -202,7 +210,7 @@ export function project(league, scoring = DEFAULT_SCORING, cfg = CONFIG) {
     const stat = isG ? [p.w, p.v, p.ga] : [p.g, p.a, p.s];
     const rest = fields.map((f) => rate[f] * expectedGames);
     return {
-      id: p.id, name: p.name, pos: p.pos, team: p.team, gp: p.gp,
+      id: p.id, name: p.name, pos: p.pos, team: p.team, gp: p.gp, birth: p.birth ?? null,
       season: { a: stat[0], b: stat[1], c: stat[2] },
       rest: { a: r1(rest[0]), b: r1(rest[1]), c: r1(rest[2]) },
       seasonPoints: r1(seasonPoints), pointsPerGame: Math.round(perGame * 100) / 100,

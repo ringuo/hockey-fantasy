@@ -47,6 +47,16 @@ a.card:hover{background:var(--hov)}
 .muted{color:var(--mut)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{background:var(--card);color:var(--ink);border:0;padding:8px 14px;font:600 14px Barlow,sans-serif;cursor:pointer}.seg button.on{background:var(--navy2);color:#fff}
+.vduel{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:12px}.vs{align-self:center;font:800 18px "Big Shoulders Display",Impact,sans-serif;color:var(--mut)}
+.vcard{flex:1 1 220px;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:16px;font:inherit;cursor:pointer}.vcard:hover{border-color:var(--accent);background:var(--hov)}.vcard strong{font-size:20px}.vcard:disabled{opacity:.6;cursor:wait}.vst{font-size:14px;color:var(--mut)}.vst b{color:var(--ink)}
+@media(max-width:600px){.vs{flex-basis:100%;text-align:center}}
+.vbar{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bar{height:10px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--navy2)}.bar.r i{background:var(--accent)}
+
+.cl .clr{cursor:pointer}.cl .clr.me td{background:var(--hov)}.cl .clr.lead td{border-top:2px solid var(--brass)}
+.cl td.best{color:var(--accent);font-weight:700}.cl .cld td{background:var(--bg);padding-top:6px;padding-bottom:10px}
+.cl th,.cl td{white-space:nowrap}@media(max-width:600px){.cl th,.cl td{padding:8px 7px;font-size:14px}.cl .rank{font-size:22px}}.cl .cld td{white-space:normal}
+
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
 th{font-weight:600;color:var(--mut);font-size:14px;background:var(--hov)}
 tbody tr:hover td,table tr:hover td{background:var(--hov)}
@@ -146,6 +156,9 @@ var D={
 "Accueil":"Home","Mes ligues":"My leagues","Créer ta ligue":"Create your league","Comment ça marche":"How it works","Premium":"Premium","Contact":"Contact","Signaler un problème":"Report a problem",
 "Statistiques":"Stats","Statistiques des joueurs":"Player statistics","Données de démonstration.":"Demo data.","Le fichier des vraies statistiques n’a pas pu être chargé : les joueurs ci-dessous sont fictifs.":"The real statistics file could not be loaded: the players below are fictional.","Rechercher un joueur ou une équipe":"Search a player or team","Trier par":"Sort by","Projection pour le reste":"Projection for the rest","Points cette saison":"Points this season","Total projeté":"Projected total","Nom":"Name","Pointage":"Scoring","(modifie pour voir les points selon ta ligue)":"(edit to see points under your league’s scoring)","Rétablir le pointage par défaut":"Reset default scoring","Équipe":"Team","Détail de la saison":"Season detail","joueurs":"players","buts":"goals","passes":"assists","tirs":"shots","victoires":"wins","arrêts":"saves","buts alloués":"goals against","Aucun joueur ne correspond à ta recherche.":"No player matches your search.","Afficher plus de joueurs":"Show more players","Mise à jour :":"Updated:","Les projections estiment les points pour les matchs restants de la saison à partir des résultats de la saison, de la forme récente et de l’historique des saisons passées.":"Projections estimate points for the rest of the season from this season’s results, recent form and past seasons’ history.",
 "Échanges":"Trades","Proposer un échange":"Propose a trade","Choisir une équipe":"Choose a team","Tu donnes":"You give","Tu reçois":"You receive","Proposer l’échange":"Propose the trade","Le commissaire devra aussi approuver cet échange.":"The commissioner will also have to approve this trade.","Les échanges ouvrent quand le repêchage est terminé.":"Trades open once the draft is complete.","Le commissaire a suspendu les échanges.":"The commissioner has paused trades.","À traiter":"To review","Aucun échange en attente.":"No pending trades.","Historique des échanges":"Trade history","Aucun échange pour le moment.":"No trades yet.","donne":"gives","Accepter":"Accept","Refuser":"Decline","Annuler la proposition":"Cancel the proposal","Approuver":"Approve","Échange proposé.":"Trade proposed.","En attente de la réponse de l’autre équipe":"Waiting for the other team’s answer","Accepté par l’autre équipe, en attente du commissaire":"Accepted by the other team, waiting for the commissioner","Échange conclu":"Trade completed","Refusé par l’autre équipe":"Declined by the other team","Refusé par le commissaire":"Declined by the commissioner","Annulé":"Cancelled","Seul le commissaire peut modifier ces options.":"Only the commissioner can change these options.","Le commissaire doit approuver chaque échange":"The commissioner must approve each trade","Suspendre les échanges":"Pause trades","Proposition impossible":"Could not propose","Action impossible":"Could not complete the action","les échanges ne sont pas ouverts":"trades are not open","choisis l’équipe avec qui échanger":"choose the team to trade with","choisis au moins un joueur de chaque côté":"choose at least one player on each side","6 joueurs maximum de chaque côté":"6 players maximum on each side","un joueur a changé d’équipe":"a player has changed teams","échange introuvable":"trade not found",
+"Ouvre le site dans ton navigateur":"Open the site in your browser","Tu utilises le navigateur intégré d’une application (Facebook, Messenger, Instagram…). Google et Facebook refusent souvent la connexion à cet endroit. Ouvre ce lien dans Chrome ou Safari (menu ⋮ ou « Partager », puis « Ouvrir dans le navigateur »), ou connecte-toi avec un courriel plus bas.":"You are using an app’s built-in browser (Facebook, Messenger, Instagram…). Google and Facebook often refuse sign-in there. Open this link in Chrome or Safari (⋮ menu or “Share”, then “Open in browser”), or sign in with an email below.","Copier le lien":"Copy link","Copie l’adresse dans la barre du navigateur.":"Copy the address from the browser bar.","Ton navigateur a bloqué la fenêtre de connexion. Autorise les fenêtres pour ce site, ou utilise un courriel.":"Your browser blocked the sign-in window. Allow pop-ups for this site, or use an email.","Ce domaine n’est pas autorisé dans Firebase (Authentication, Paramètres, Domaines autorisés).":"This domain is not authorized in Firebase (Authentication, Settings, Authorized domains).","Ce navigateur ne permet pas la connexion par fenêtre. Ouvre le site dans Chrome ou Safari, ou utilise un courriel.":"This browser does not allow window sign-in. Open the site in Chrome or Safari, or use an email.","Ton navigateur bloque le stockage nécessaire (mode privé ?). Utilise Chrome ou Safari, ou un courriel.":"Your browser blocks the storage needed (private mode?). Use Chrome or Safari, or an email.","Connexion Internet interrompue. Réessaie.":"Internet connection interrupted. Try again.","Ce courriel est déjà utilisé avec une autre méthode (Google, Facebook ou courriel). Utilise la méthode d’origine.":"This email is already used with another method (Google, Facebook or email). Use the original method.","Connexion impossible":"Sign-in failed",
+"Attaquants":"Forwards","Défenseurs":"Defensemen","Gardiens":"Goalies","Total":"Total","Écart":"Gap","Reste projeté":"Projected rest","Final projeté":"Projected final","Touche une équipe pour voir ses joueurs.":"Tap a team to see its players.",
+"Valeurs":"Values","Valeur des joueurs":"Player values","Compare les joueurs, estime un échange et vote pour améliorer les valeurs. Les valeurs partent des projections, puis les votes de la communauté les ajustent.":"Compare players, estimate a trade and vote to improve the values. Values start from projections, then community votes adjust them.","Redraft (cette saison)":"Redraft (this season)","Dynasty (long terme)":"Dynasty (long term)","Pointage utilisé":"Scoring used","Pointage par défaut":"Default scoring","Calculateur d’échange":"Trade calculator","Voter":"Vote","Classement des valeurs":"Value rankings","Rechercher un joueur":"Search a player","Retirer":"Remove","Joueur introuvable : choisis un nom dans la liste.":"Player not found: pick a name from the list.","Ajoute des joueurs de chaque côté pour comparer.":"Add players on each side to compare.","Échange équilibré":"Balanced trade","Tu gagnes l’échange":"You win the trade","Tu perds l’échange":"You lose the trade","Valeur donnée":"Value given","Valeur reçue":"Value received","Pour équilibrer, ajoute à ce que tu donnes un joueur comme":"To balance, add to what you give a player like","Pour équilibrer, ajoute à ce que tu reçois un joueur comme":"To balance, add to what you receive a player like","Réinitialiser":"Reset","Les étoiles pèsent plus que la somme de leurs parties : plusieurs joueurs moyens ne valent pas un très bon joueur.":"Stars weigh more than the sum of their parts: several average players are not worth one very good player.","Redraft : qui préférerais-tu avoir pour le reste de cette saison ?":"Redraft: who would you rather have for the rest of this season?","Dynasty : qui préférerais-tu avoir sur ton équipe pour les prochaines années ?":"Dynasty: who would you rather have on your team for the next few years?","Connecte-toi pour voter.":"Sign in to vote.","Se connecter pour voter":"Sign in to vote","Merci ! Tu as voté pour tous les duels proches. Reviens plus tard.":"Thanks! You have voted on all the close matchups. Come back later.","Passer":"Skip","ans":"yrs","Mes votes :":"My votes:","Niveau :":"Level:","votes retenus":"accepted votes","Tu as gagné":"You have earned","jours de premium (disponibles au lancement du premium).":"days of premium (available when premium launches).","Chaque vote compte. Les votes aléatoires ou toujours du même côté sont ignorés, et le premium est offert selon les votes retenus.":"Every vote counts. Random votes, or votes always on the same side, are ignored, and premium time is based on accepted votes.","Recrue":"Rookie","Dépisteur":"Scout","Dépisteur d’élite":"Elite scout","Directeur du recrutement":"Director of scouting","Valeur":"Value","Âge":"Age","Votes":"Votes","Basé sur":"Based on","votes de la communauté":"community votes","Aucun vote pour l’instant : les valeurs viennent seulement des projections.":"No votes yet: values come from projections only.","Vote non enregistré (duel déjà voté, ou règles Firestore non publiées).":"Vote not saved (matchup already voted, or Firestore rules not published).","Vote impossible":"Could not vote",
 "Confidentialité":"Privacy","Projet indépendant, non affilié à la LNH.":"Independent project, not affiliated with the NHL.","Données historiques des saisons passées :":"Historical data from past seasons:",
 "Tu n’as encore aucune ligue. Crée la tienne, ou ouvre le lien d’invitation d’un ami.":"You don’t have any league yet. Create your own, or open a friend’s invitation link.",
 "Créer une ligue":"Create a league","Inscriptions ouvertes":"Registration open","Repêchage en cours":"Draft in progress","Choix fermés":"Picks closed","Choix ouverts":"Picks open","Repêchage terminé":"Draft complete",
@@ -325,8 +338,8 @@ const firebaseConfig = {
 const CONTACT_EMAIL = "support.hockey.fantasy@gmail.com";
 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,FacebookAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,collection,query,where,onSnapshot,addDoc,updateDoc,deleteDoc,runTransaction,arrayUnion} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,signInWithRedirect,getRedirectResult,GoogleAuthProvider,FacebookAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,collection,query,where,onSnapshot,addDoc,updateDoc,deleteDoc,runTransaction,arrayUnion,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const POS={A:"Attaquant",D:"Défenseur",G:"Gardien"};
 const DEF_SC={G:3,A:2,S:.4,W:4,V:.2,GA:-1};
@@ -356,7 +369,7 @@ async function loadPlayers(){
   const all=(j&&j.players)||[];
   const rows=all.filter(p=>p.id!=null&&p.name&&p.pos&&((p.season&&p.rest)||(p.seasonPoints!=null&&p.projectedRest!=null))).sort((a,b)=>b.projectedRest-a.projectedRest).slice(0,1500);
   if(rows.length){srcLabel="projections du "+((j.generatedAt||"").slice(0,10)||"fichier")+", "+rows.length+" joueurs";
-    return rows.map(p=>p.season&&p.rest?{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:+p.season.a||0,b:+p.season.b||0,c:+p.season.c||0,ra:+p.rest.a||0,rb:+p.rest.b||0,rc:+p.rest.c||0}:{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:0,b:0,c:0,ra:0,rb:0,rc:0,fs:+p.seasonPoints||0,fr:+p.projectedRest||0})}
+    return rows.map(p=>p.season&&p.rest?{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:+p.season.a||0,b:+p.season.b||0,c:+p.season.c||0,ra:+p.rest.a||0,rb:+p.rest.b||0,rc:+p.rest.c||0,eg:+p.expectedGames||0,rg:+p.remainingTeamGames||0,bd:p.birth||""}:{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:0,b:0,c:0,ra:0,rb:0,rc:0,fs:+p.seasonPoints||0,fr:+p.projectedRest||0})}
   srcLabel="joueurs fictifs, "+(why||"fichier invalide");return demoPlayers();
 }
 
@@ -398,7 +411,23 @@ const link=()=>location.origin+location.pathname+"#/l/"+L.id;
 
 /* ---------- Actions ---------- */
 const provider=n=>n==="google"?new GoogleAuthProvider():new FacebookAuthProvider();
-window.social=n=>signInWithPopup(auth,provider(n)).catch(e=>{if(e.code==="auth/cancelled-popup-request"||e.code==="auth/popup-closed-by-user")return;toast("Connexion impossible ("+(e.code||e.message)+")")});
+// Navigateur intégré d'une application (Facebook, Messenger, Instagram…) : Google y refuse la connexion.
+const IAB=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Snapchat|TikTok|MicroMessenger|Line\/|Twitter|; wv\)/i.test(navigator.userAgent||"");
+const loginErr=e=>({
+  "auth/popup-blocked":"Ton navigateur a bloqué la fenêtre de connexion. Autorise les fenêtres pour ce site, ou utilise un courriel.",
+  "auth/unauthorized-domain":"Ce domaine n’est pas autorisé dans Firebase (Authentication, Paramètres, Domaines autorisés).",
+  "auth/operation-not-supported-in-this-environment":"Ce navigateur ne permet pas la connexion par fenêtre. Ouvre le site dans Chrome ou Safari, ou utilise un courriel.",
+  "auth/web-storage-unsupported":"Ton navigateur bloque le stockage nécessaire (mode privé ?). Utilise Chrome ou Safari, ou un courriel.",
+  "auth/network-request-failed":"Connexion Internet interrompue. Réessaie.",
+  "auth/account-exists-with-different-credential":"Ce courriel est déjà utilisé avec une autre méthode (Google, Facebook ou courriel). Utilise la méthode d’origine."
+}[e.code]||"Connexion impossible ("+(e.code||e.message)+")");
+window.social=n=>signInWithPopup(auth,provider(n)).catch(e=>{
+  if(e.code==="auth/cancelled-popup-request"||e.code==="auth/popup-closed-by-user")return;
+  // Sur téléphone, si la fenêtre est refusée, on tente la redirection (hors navigateur intégré).
+  if((e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")&&!IAB)return signInWithRedirect(auth,provider(n)).catch(x=>toast(tr(loginErr(x))));
+  toast(tr(loginErr(e)));
+});
+window.copyHere=()=>navigator.clipboard.writeText(location.href).then(()=>toast(tr("Lien copié.")),()=>toast(tr("Copie l’adresse dans la barre du navigateur.")));
 const emailErr=x=>({"auth/email-already-in-use":"Ce courriel a déjà un compte.","auth/invalid-email":"Courriel invalide.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/invalid-credential":"Courriel ou mot de passe incorrect.","auth/operation-not-allowed":"La connexion par courriel n’est pas activée dans Firebase."}[x.code]||"Échec ("+(x.code||x.message)+")");
 window.emailAuth=async mode=>{
   const e=$("em").value.trim(),p=$("pw").value;
@@ -499,7 +528,7 @@ window.setFlt=v=>{flt=v;render()};
 
 /* ---------- Vues ---------- */
 function vLogin(){
-  return'<h2>Connexion</h2><div class="card"><p>Connecte-toi pour créer une ligue ou rejoindre celle d’un ami.</p><div class="row"><button class="btn" onclick="social(\'google\')">Continuer avec Google</button><button class="btn alt" onclick="social(\'facebook\')">Continuer avec Facebook</button></div></div>'+
+  return'<h2>Connexion</h2>'+(IAB?'<div class="card" style="border-left:5px solid var(--accent)"><strong>Ouvre le site dans ton navigateur</strong><p>Tu utilises le navigateur intégré d’une application (Facebook, Messenger, Instagram…). Google et Facebook refusent souvent la connexion à cet endroit. Ouvre ce lien dans Chrome ou Safari (menu ⋮ ou « Partager », puis « Ouvrir dans le navigateur »), ou connecte-toi avec un courriel plus bas.</p><div class="row"><button class="btn alt" onclick="copyHere()">Copier le lien</button></div></div>':'')+'<div class="card"><p>Connecte-toi pour créer une ligue ou rejoindre celle d’un ami.</p><div class="row"><button class="btn" onclick="social(\'google\')">Continuer avec Google</button><button class="btn alt" onclick="social(\'facebook\')">Continuer avec Facebook</button></div></div>'+
    '<div class="card"><strong>Ou avec un courriel</strong><div class="grid" style="margin-top:10px"><label class="f">Courriel<input id="em" type="email" autocomplete="email"></label><label class="f">Mot de passe (6 caractères min.)<input id="pw" type="password" autocomplete="current-password"></label><label class="f">Ton nom (seulement pour créer un compte)<input id="nm" maxlength="40" autocomplete="name"></label></div><div class="row" style="margin-top:12px"><button class="btn" onclick="emailAuth(\'in\')">Se connecter</button><button class="btn alt" onclick="emailAuth(\'new\')">Créer un compte</button><button class="btn alt" onclick="resetPw()">Mot de passe oublié</button></div></div>';
 }
 const ST={open:"Inscriptions ouvertes",drafting:"Repêchage en cours",locked:"Choix fermés"};
@@ -525,11 +554,22 @@ function vJoin(){
   return'<h2>Rejoindre « '+esc(L.name)+' »</h2><div class="card"><p>Commissaire : '+esc(L.ownerName)+' · '+L.memberUids.length+' / '+L.max+' équipes.</p><label class="f">Ton nom d’équipe<input id="jt" maxlength="24" value="'+esc(user.displayName||"")+'"></label><div class="row" style="margin-top:12px"><button class="btn" onclick="join()" '+(busy?'disabled':'')+'>Rejoindre la ligue</button></div></div>';
 }
 
+let clOpen=new Set();
+window.clTog=u=>{clOpen.has(u)?clOpen.delete(u):clOpen.add(u);render()};
 function vClassement(){
   const F=fmtOf(),uids=(F!=="boites"&&L.order.length)?L.order:L.memberUids;
-  const rows=uids.map(u=>{const ro=teamPlayers(u);return{u,ro,s:sum(ro,pts),pr:sum(ro,pts)+sum(ro,proj)}}).sort((a,b)=>b.s-a.s);
-  return'<h2>Classement</h2>'+rows.map((x,k)=>'<div class="card lb'+(k<3?' p'+(k+1):'')+'"><div class="row" style="margin:0 0 6px;justify-content:space-between"><div><span class="rank">'+(k+1)+'</span> <strong>'+teamName(x.u)+'</strong>'+(x.u===user.uid?' <span class="muted">(toi)</span>':'')+'</div><div class="n"><span class="score">'+fmt(x.s)+' pts</span><br><span class="muted">projeté en fin de saison : '+fmt(x.pr)+'</span></div></div>'+
-   (x.ro.length?x.ro.sort((a,b)=>"ADG".indexOf(a.p)-"ADG".indexOf(b.p)).map(p=>'<span class="tag">'+p.p+' <b>'+esc(p.n)+'</b> '+fmt(pts(p))+'</span>').join(''):'<span class="muted">'+(F==="boites"?'Aucun choix pour le moment.':'Aucun joueur.')+'</span>')+'</div>').join('')+'<p class="muted">Source des données : '+esc(srcLabel)+'.</p>';
+  const rows=uids.map(u=>{const ro=teamPlayers(u),by=k=>ro.filter(p=>p.p===k);return{u,ro,A:sum(by("A"),pts),D:sum(by("D"),pts),G:sum(by("G"),pts),s:sum(ro,pts),r:sum(ro,proj)}}).sort((a,b)=>b.s-a.s);
+  const lead=rows.length?rows[0].s:0,best=k=>Math.max(...rows.map(x=>x[k]));
+  const bA=best("A"),bD=best("D"),bG=best("G"),bR=Math.max(...rows.map(x=>x.s+x.r));
+  const cell=(v,b)=>'<td class="n'+(v===b&&b>0?' best':'')+'">'+fmt(v)+'</td>';
+  let h='<h2>Classement</h2><p class="muted" style="margin:0 0 10px"><span>Touche une équipe pour voir ses joueurs.</span></p><div class="scroll"><table class="cl"><thead><tr><th>#</th><th>Équipe</th><th class="n">Total</th><th class="n">Écart</th><th class="n">Attaquants</th><th class="n">Défenseurs</th><th class="n">Gardiens</th><th class="n">Reste projeté</th><th class="n">Final projeté</th></tr></thead><tbody>';
+  rows.forEach((x,k)=>{
+    const open=clOpen.has(x.u),fin=x.s+x.r;
+    h+='<tr class="clr'+(x.u===user.uid?' me':'')+(k===0?' lead':'')+'" onclick="clTog(\''+x.u+'\')" tabindex="0" onkeydown="if(event.key===\'Enter\')clTog(\''+x.u+'\')" aria-expanded="'+open+'"><td><span class="rank">'+(k+1)+'</span></td><td><strong>'+teamName(x.u)+'</strong>'+(x.u===user.uid?' <span class="muted">(toi)</span>':'')+' <span class="muted">'+(open?'▾':'▸')+'</span></td>'+
+      '<td class="n"><strong>'+fmt(x.s)+'</strong></td><td class="n muted">'+(k===0?'—':'−'+fmt(lead-x.s))+'</td>'+cell(x.A,bA)+cell(x.D,bD)+cell(x.G,bG)+'<td class="n">'+fmt(x.r)+'</td><td class="n'+(fin===bR?' best':'')+'"><strong>'+fmt(fin)+'</strong></td></tr>';
+    if(open)h+='<tr class="cld"><td></td><td colspan="8">'+(x.ro.length?x.ro.sort((a,b)=>"ADG".indexOf(a.p)-"ADG".indexOf(b.p)||pts(b)-pts(a)).map(p=>'<span class="tag">'+p.p+' <b>'+esc(p.n)+'</b> '+fmt(pts(p))+'</span>').join(''):'<span class="muted">'+(F==="boites"?'Aucun choix pour le moment.':'Aucun joueur.')+'</span>')+'</td></tr>';
+  });
+  return h+'</tbody></table></div><p class="muted">Source des données : '+esc(srcLabel)+'.</p>';
 }
 
 function vRepechage(){
@@ -703,6 +743,164 @@ function vEchanges(){
   return h;
 }
 
+/* ---------- Valeur des joueurs : calculateur d'échange, votes, classement ---------- */
+/* VALUES-LIB-START (copie de valeurs/values-lib.mjs, ne pas modifier ici) */
+const VL_SC = { G: 3, A: 2, S: 0.4, W: 4, V: 0.2, GA: -1 };
+const VL_CAPS = { A: 6, D: 4, G: 2 };
+const VL_SKATER_AGE = { 20: 1.35, 21: 1.3, 22: 1.25, 23: 1.2, 24: 1.12, 25: 1.06, 26: 1.02, 27: 1, 28: 0.95, 29: 0.88, 30: 0.8, 31: 0.7, 32: 0.6, 33: 0.5 };
+const VL_GOALIE_AGE = { 22: 1.2, 23: 1.18, 24: 1.15, 25: 1.12, 26: 1.1, 27: 1.05, 28: 1.05, 29: 1.05, 30: 1.05, 31: 1, 32: 0.9, 33: 0.8, 34: 0.7 };
+function vlAgeFactor(age, pos) {
+  if (!(age > 0)) return 1;
+  const a = Math.round(age);
+  if (pos === "G") return a <= 22 ? 1.2 : a >= 35 ? 0.55 : VL_GOALIE_AGE[a];
+  return a <= 20 ? 1.35 : a >= 34 ? 0.4 : VL_SKATER_AGE[a];
+}
+function vlAgeOf(birth, now) {
+  const t = Date.parse(birth);
+  return Number.isFinite(t) ? ((now ?? Date.now()) - t) / 31557600000 : 0;
+}
+// rows : { id, p ("A"|"D"|"G"), ra, rb, rc (stats projetées pour le reste), eg (matchs attendus), rg (matchs restants de l'équipe), ag (âge), fr (points projetés fixes, ancien format) }
+function seedValues(rows, o = {}) {
+  const mode = o.mode === "dynasty" ? "dynasty" : "redraft";
+  const sc = { ...VL_SC, ...(o.sc || {}) }, caps = { ...VL_CAPS, ...(o.caps || {}) }, teams = o.teams > 0 ? o.teams : 12;
+  const pv = (r) => r.fr != null ? r.fr : r.p === "G" ? (r.ra || 0) * sc.W + (r.rb || 0) * sc.V + (r.rc || 0) * sc.GA : (r.ra || 0) * sc.G + (r.rb || 0) * sc.A + (r.rc || 0) * sc.S;
+  const x = rows.map((r) => {
+    const rest = pv(r);
+    if (mode === "redraft") return rest;
+    if (!(r.eg > 0)) return rest;
+    return (rest / r.eg) * 82 * (r.rg > 0 ? Math.min(1, r.eg / r.rg) : 1);
+  });
+  const repl = {};
+  for (const pos of ["A", "D", "G"]) {
+    const list = rows.map((r, i) => (r.p === pos ? x[i] : null)).filter((v) => v != null).sort((a, b) => b - a);
+    repl[pos] = list.length ? list[Math.min(Math.max(Math.round((caps[pos] || 0) * teams), 1) - 1, list.length - 1)] : 0;
+  }
+  const raw = rows.map((r, i) => (Math.max(x[i] - repl[r.p], 0) + 1) * (mode === "dynasty" ? vlAgeFactor(r.ag, r.p) : 1));
+  const max = Math.max(1e-9, ...raw);
+  return new Map(rows.map((r, i) => [r.id, (raw[i] / max) * 100]));
+}
+// Combine les valeurs de départ avec les ajustements issus des votes (adj : { id: [ajustement, nbVotes] }).
+function applyAdjust(seed, adj) {
+  const out = new Map();
+  for (const [id, v] of seed) { const a = adj && adj[id] ? adj[id][0] : 0; out.set(id, v * Math.exp(Math.max(-1.2, Math.min(1.2, a)))); }
+  const max = Math.max(1e-9, ...out.values());
+  for (const [id, v] of out) out.set(id, (v / max) * 100);
+  return out;
+}
+/* VALUES-LIB-END */
+let VJ=null,RW=null,unR=null,vm="redraft",vt="calc",vl="",cmpA=[],cmpB=[],vPair=null,vBusy=false,vQ="",vF="ALL",vN=60,vCache=null,vWarned=false;
+const vKey=()=>"lf-vv-"+vm;
+const vSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem(vKey())||"[]"))}catch(e){return new Set()}};
+const vMark=k=>{try{const a=[...vSeen(),k].slice(-4000);localStorage.setItem(vKey(),JSON.stringify(a))}catch(e){}};
+const vCountKey=()=>"lf-vc-"+(user?user.uid:"");
+const vCount=()=>{try{return +localStorage.getItem(vCountKey())||0}catch(e){return 0}};
+function vCtx(){const l=vl&&mine.find(x=>x.id===vl);return{sc:{...DEF_SC,...((l&&l.sc)||{})},caps:l?capsOf(l):undefined,teams:l?(l.max||l.memberUids.length):12}}
+function vVals(){
+  const c=vCtx(),key=vm+"|"+JSON.stringify(c)+"|"+P.length+"|"+(VJ?VJ.updatedAt:"");
+  if(vCache&&vCache.key===key)return vCache.m;
+  const now=Date.now(),rows=P.map(p=>({id:p.id,p:p.p,ra:p.ra,rb:p.rb,rc:p.rc,eg:p.eg,rg:p.rg,ag:vlAgeOf(p.bd,now),fr:p.fr!=null?p.fr:null}));
+  const m=applyAdjust(seedValues(rows,{mode:vm,sc:c.sc,caps:c.caps,teams:c.teams}),VJ&&VJ.theta?VJ.theta[vm]:null);
+  vCache={key,m};return m;
+}
+const vAge=p=>{const a=vlAgeOf(p.bd);return a>0?Math.floor(a):0};
+const vLabel=p=>p.n+" · "+p.t+" · "+p.p;
+const vFind=txt=>{const t=String(txt||"").trim().toLowerCase();if(!t)return null;const p=P.find(x=>vLabel(x).toLowerCase()===t)||P.find(x=>x.n.toLowerCase()===t);return p?p.id:null};
+const vTot=(ids,V)=>ids.reduce((s,id)=>s+Math.pow(V.get(id)||0,1.4),0);
+window.vSetMode=m=>{vm=m;cmpA=[];cmpB=[];vPair=null;render()};
+window.vSetTab=t=>{vt=t;if(t==="vote")vPair=vPair||vPickPair();render()};
+window.vSetLeague=v=>{vl=v;vPair=null;render()};
+window.cmpAdd=(side,txt)=>{const id=vFind(txt);if(!id)return toast(tr("Joueur introuvable : choisis un nom dans la liste."));if(cmpA.includes(id)||cmpB.includes(id))return;const S=side==="a"?cmpA:cmpB;if(S.length>=8)return;S.push(id);render()};
+window.cmpDel=(side,id)=>{const S=side==="a"?cmpA:cmpB;const i=S.indexOf(id);if(i>-1)S.splice(i,1);render()};
+window.cmpReset=()=>{cmpA=[];cmpB=[];render()};
+window.vSetQ=v=>{vQ=v;vN=60;const e=$("vrk");if(e)e.innerHTML=vRank()};
+window.vSetF=v=>{vF=v;vN=60;const e=$("vrk");if(e)e.innerHTML=vRank()};
+window.vMore=()=>{vN+=60;const e=$("vrk");if(e)e.innerHTML=vRank()};
+
+function vPickPair(){
+  const V=vVals(),list=P.filter(p=>V.get(p.id)>0).sort((a,b)=>V.get(b.id)-V.get(a.id)),n=Math.min(list.length,400),seen=vSeen();
+  if(n<4)return null;
+  for(let t=0;t<60;t++){
+    const i=Math.floor(Math.pow(Math.random(),1.6)*Math.min(n,300)),a=list[i],same=Math.random()<0.6;
+    const cand=list.slice(Math.max(0,i-15),Math.min(n,i+16)).filter(x=>x.id!==a.id&&(!same||x.p===a.p));
+    if(!cand.length)continue;
+    const b=cand[Math.floor(Math.random()*cand.length)],lo=a.id<b.id?a.id:b.id,hi=a.id<b.id?b.id:a.id;
+    if(seen.has(lo+"_"+hi))continue;
+    return{a:lo,b:hi,l:Math.random()<0.5?lo:hi};
+  }
+  return null;
+}
+window.vVote=id=>{
+  if(!user)return toast(tr("Connecte-toi pour voter."));
+  if(vBusy||!vPair)return;
+  vBusy=true;const {a,b,l}=vPair,k=a+"_"+b;
+  setDoc(doc(db,"votes",user.uid+"_"+vm+"_"+a+"_"+b),{uid:user.uid,mode:vm,a,b,w:id,l,at:serverTimestamp()})
+    .then(()=>{vMark(k);try{localStorage.setItem(vCountKey(),String(vCount()+1))}catch(e){}})
+    .catch(e=>{vMark(k);if(e&&e.code==="permission-denied"&&!vWarned){vWarned=true;toast(tr("Vote non enregistré (duel déjà voté, ou règles Firestore non publiées)."))}else if(!e||e.code!=="permission-denied")toast(tr("Vote impossible")+" ("+((e&&(e.code||e.message))||"")+")")})
+    .finally(()=>{vBusy=false;vPair=vPickPair();render()});
+};
+window.vSkip=()=>{if(vPair)vMark(vPair.a+"_"+vPair.b);vPair=vPickPair();render()};
+
+function vCard(p,V){
+  const a=vAge(p),pt=p.fs!=null?p.fs:val0(p,p.a,p.b,p.c),pr=p.fr!=null?p.fr:val0(p,p.ra||0,p.rb||0,p.rc||0);
+  return'<button class="vcard" onclick="vVote(\''+p.id+'\')"'+(vBusy?' disabled':'')+'><strong>'+esc(p.n)+'</strong><span class="muted">'+esc(p.t)+' · '+POS[p.p]+(a?' · '+a+' <span>ans</span>':'')+'</span><span class="vst"><span>Points cette saison</span> <b>'+fmt(pt)+'</b></span><span class="vst"><span>Projection pour le reste</span> <b>'+fmt(pr)+'</b></span></button>';
+}
+const val0=(p,a,b,c)=>{const k=DEF_SC;return p.p==="G"?a*k.W+b*k.V+c*k.GA:a*k.G+b*k.A+c*k.S};
+
+function vCalc(V){
+  const dl='<datalist id="vpl">'+[...P].sort((a,b)=>(V.get(b.id)||0)-(V.get(a.id)||0)).slice(0,700).map(p=>'<option value="'+esc(vLabel(p))+'"></option>').join('')+'</datalist>';
+  const side=(k,ids,title)=>'<div class="card"><strong>'+title+'</strong><div style="margin:10px 0"><input id="vi-'+k+'" list="vpl" placeholder="Rechercher un joueur" onchange="cmpAdd(\''+k+'\',this.value)" style="width:100%"></div>'+
+    (ids.length?ids.map(id=>{const p=PM[id];return'<div class="row" style="justify-content:space-between;margin:0 0 6px"><span><span class="tag">'+p.p+'</span> <b>'+esc(p.n)+'</b> <span class="muted">'+esc(p.t)+'</span></span><span><b>'+fmt(V.get(id)||0)+'</b> <button class="btn alt" style="padding:1px 10px" aria-label="Retirer" onclick="cmpDel(\''+k+'\',\''+id+'\')">✕</button></span></div>'}).join(''):'<p class="muted">Aucun joueur.</p>')+'</div>';
+  const tg=vTot(cmpA,V),tr_=vTot(cmpB,V);
+  let res;
+  if(!cmpA.length||!cmpB.length)res='<p class="muted">Ajoute des joueurs de chaque côté pour comparer.</p>';
+  else{
+    const mx=Math.max(tg,tr_)||1,d=(tr_-tg)/mx,pct=Math.round(Math.abs(d)*100);
+    const head=Math.abs(d)<0.08?'<span>Échange équilibré</span>':d>0?'<span>Tu gagnes l’échange</span> (+'+pct+' %)':'<span>Tu perds l’échange</span> (−'+pct+' %)';
+    let hint='';
+    if(Math.abs(d)>=0.08){
+      const need=Math.pow(Math.abs(tr_-tg),1/1.4),used=new Set([...cmpA,...cmpB]);
+      const near=P.filter(p=>!used.has(p.id)&&V.get(p.id)>0).sort((a,b)=>Math.abs(V.get(a.id)-need)-Math.abs(V.get(b.id)-need))[0];
+      if(near)hint='<p class="muted"><span>'+(d>0?'Pour équilibrer, ajoute à ce que tu donnes un joueur comme':'Pour équilibrer, ajoute à ce que tu reçois un joueur comme')+'</span> <b>'+esc(near.n)+'</b> ('+fmt(V.get(near.id))+').</p>';
+    }
+    res='<div class="vbar"><div><span>Valeur donnée</span> <b>'+fmt(cmpA.reduce((s,id)=>s+(V.get(id)||0),0))+'</b><div class="bar"><i style="width:'+Math.round(tg/mx*100)+'%"></i></div></div><div><span>Valeur reçue</span> <b>'+fmt(cmpB.reduce((s,id)=>s+(V.get(id)||0),0))+'</b><div class="bar r"><i style="width:'+Math.round(tr_/mx*100)+'%"></i></div></div></div><h3 style="margin:12px 0 4px">'+head+'</h3>'+hint;
+  }
+  return dl+'<div class="grid">'+side("a",cmpA,"Tu donnes")+side("b",cmpB,"Tu reçois")+'</div><div class="card">'+res+'<div class="row" style="margin:10px 0 0"><button class="btn alt" onclick="cmpReset()">Réinitialiser</button></div><p class="muted" style="font-size:13px;margin:10px 0 0"><span>Les étoiles pèsent plus que la somme de leurs parties : plusieurs joueurs moyens ne valent pas un très bon joueur.</span></p></div>';
+}
+function vVote_(V){
+  let h='<div class="card"><strong>'+(vm==="redraft"?'Redraft : qui préférerais-tu avoir pour le reste de cette saison ?':'Dynasty : qui préférerais-tu avoir sur ton équipe pour les prochaines années ?')+'</strong>';
+  if(!user)return h+'<p>Connecte-toi pour voter.</p><div class="row"><a class="btn" href="#/ligues">Se connecter pour voter</a></div></div>';
+  if(!vPair)vPair=vPickPair();
+  if(!vPair)h+='<p class="muted">Merci ! Tu as voté pour tous les duels proches. Reviens plus tard.</p></div>';
+  else{
+    const A=PM[vPair.l],B=PM[vPair.l===vPair.a?vPair.b:vPair.a];
+    h+='<div class="vduel">'+vCard(A,V)+'<span class="vs">VS</span>'+vCard(B,V)+'</div><div class="row" style="margin:12px 0 0"><button class="btn alt" onclick="vSkip()">Passer</button></div></div>';
+  }
+  const acc=RW?RW.accepted:null,mine_=vCount();
+  h+='<div class="card"><span>Mes votes :</span> <b>'+mine_+'</b>'+(RW?' · <span>Niveau :</span> <b>'+esc(RW.level)+'</b> (<b>'+RW.accepted+'</b> <span>votes retenus</span>)':'')+(RW&&RW.creditDays>0?'<p style="margin:8px 0 0"><span>Tu as gagné</span> <b>'+RW.creditDays+'</b> <span>jours de premium (disponibles au lancement du premium).</span></p>':'')+'<p class="muted" style="font-size:13px;margin:8px 0 0"><span>Chaque vote compte. Les votes aléatoires ou toujours du même côté sont ignorés, et le premium est offert selon les votes retenus.</span></p></div>';
+  return h;
+}
+function vRank(){
+  const V=vVals(),q=stNorm(vQ),th=VJ&&VJ.theta?VJ.theta[vm]||{}:{};
+  const rows=P.filter(p=>(vF==="ALL"||p.p===vF)&&(!q||stNorm(p.n).includes(q)||stNorm(p.t).includes(q))).sort((a,b)=>(V.get(b.id)||0)-(V.get(a.id)||0));
+  let h='<p class="muted" style="margin:0 0 8px"><b>'+rows.length+'</b> <span>joueurs</span></p><div class="scroll"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Poste</th><th class="n">Âge</th><th class="n">Valeur</th><th class="n">Votes</th></tr></thead><tbody>';
+  h+=rows.slice(0,vN).map((p,i)=>'<tr><td class="muted">'+(i+1)+'</td><td><strong>'+esc(p.n)+'</strong></td><td>'+esc(p.t)+'</td><td>'+POS[p.p]+'</td><td class="n">'+(vAge(p)||'—')+'</td><td class="n"><strong>'+fmt(V.get(p.id)||0)+'</strong></td><td class="n muted">'+(th[p.id]?th[p.id][1]:0)+'</td></tr>').join('')+'</tbody></table></div>';
+  if(rows.length>vN)h+='<div class="row" style="margin-top:12px"><button class="btn alt" onclick="vMore()">Afficher plus de joueurs</button></div>';
+  return h;
+}
+function vValeurs(){
+  const V=vVals(),n=VJ&&VJ.votes?VJ.votes[vm]:0;
+  const seg=(items,cur,fn)=>'<div class="seg" role="group">'+items.map(([k,l])=>'<button class="'+(cur===k?'on':'')+'" onclick="'+fn+'(\''+k+'\')">'+l+'</button>').join('')+'</div>';
+  let h='<h2>Valeur des joueurs</h2><p class="muted" style="margin:0 0 12px"><span>Compare les joueurs, estime un échange et vote pour améliorer les valeurs. Les valeurs partent des projections, puis les votes de la communauté les ajustent.</span></p>'+
+   '<div class="row">'+seg([["redraft","Redraft (cette saison)"],["dynasty","Dynasty (long terme)"]],vm,"vSetMode")+
+   (mine.length?'<label class="f"><span>Pointage utilisé</span><select onchange="vSetLeague(this.value)"><option value="">Pointage par défaut</option>'+mine.map(l=>'<option value="'+l.id+'"'+(vl===l.id?' selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select></label>':'')+'</div>'+
+   '<div class="row">'+seg([["calc","Calculateur d’échange"],["vote","Voter"],["rank","Classement des valeurs"]],vt,"vSetTab")+'</div>';
+  if(vt==="calc")h+=vCalc(V);
+  else if(vt==="vote")h+=vVote_(V);
+  else h+='<div class="card"><div class="row" style="margin:0"><label class="f"><span>Rechercher un joueur ou une équipe</span><input type="search" placeholder="Rechercher un joueur ou une équipe" value="'+esc(vQ)+'" oninput="vSetQ(this.value)"></label><label class="f"><span>Poste</span><select onchange="vSetF(this.value)"><option value="ALL">Tous</option>'+Object.keys(POS).map(k=>'<option value="'+k+'"'+(vF===k?' selected':'')+'>'+POS[k]+'</option>').join('')+'</select></label></div></div><div id="vrk">'+vRank()+'</div>';
+  h+='<p class="muted" style="font-size:13px">'+(n>0?'<span>Basé sur</span> <b>'+n+'</b> <span>votes de la communauté</span>':'<span>Aucun vote pour l’instant : les valeurs viennent seulement des projections.</span>')+(VJ&&VJ.updatedAt?' · <span>Mise à jour :</span> '+VJ.updatedAt.slice(0,10):'')+'</p>';
+  return h;
+}
+
 /* ---------- Statistiques (page publique) ---------- */
 let stF="ALL",stQ="",stS="proj",stN=60,stSc={...DEF_SC};
 const stVal=(p,a,b,c)=>{const k=stSc;return p.p==="G"?a*k.W+b*k.V+c*k.GA:a*k.G+b*k.A+c*k.S};
@@ -746,7 +944,7 @@ function vStats(){
    '<p class="muted" style="font-size:13px"><span>Les projections estiment les points pour les matchs restants de la saison à partir des résultats de la saison, de la forme récente et de l’historique des saisons passées.</span>'+(d&&!demo?' <span>Mise à jour :</span> '+d+'.':'')+'</p>';
 }
 
-const GN=[["#/","Accueil"],["#/ligues","Mes ligues"],["#/stats","Statistiques"],["#/new","Créer ta ligue"],["#/aide","Comment ça marche"],["#/premium","Premium"],["#/contact","Contact"],["#/probleme","Signaler un problème"]];
+const GN=[["#/","Accueil"],["#/ligues","Mes ligues"],["#/stats","Statistiques"],["#/valeurs","Valeurs"],["#/new","Créer ta ligue"],["#/aide","Comment ça marche"],["#/premium","Premium"],["#/contact","Contact"],["#/probleme","Signaler un problème"]];
 function render(){
   $("who").innerHTML=user?esc(user.displayName||user.email||"")+'<button onclick="logout()">Se déconnecter</button>':'<a href="#/ligues" style="color:#fff">Se connecter</a>';
   const h=location.hash||"#/";
@@ -754,7 +952,7 @@ function render(){
   $("foot").innerHTML='<a href="#/confidentialite">Confidentialité</a> · <a href="#/contact">Contact</a> · <a href="#/probleme">Signaler un problème</a><br>Projet indépendant, non affilié à la LNH.<br><span>Données historiques des saisons passées :</span> <a href="https://moneypuck.com" target="_blank" rel="noopener">MoneyPuck.com</a>';
   $("nav").innerHTML="";
   const A=$("app");
-  const pub={"#/":vAccueil,"#/stats":vStats,"#/aide":vAide,"#/premium":vPremium,"#/contact":()=>vContact("contact"),"#/probleme":()=>vContact("probleme"),"#/confidentialite":vConf};
+  const pub={"#/":vAccueil,"#/stats":vStats,"#/valeurs":vValeurs,"#/aide":vAide,"#/premium":vPremium,"#/contact":()=>vContact("contact"),"#/probleme":()=>vContact("probleme"),"#/confidentialite":vConf};
   if(pub[h]){A.innerHTML=pub[h]();return}
   if(!user){A.innerHTML='<p class="muted">Connecte-toi pour continuer.</p>'+vLogin();return}
   if(h==="#/new"){A.innerHTML=vNew();return}
@@ -786,10 +984,13 @@ function route(){
 (async()=>{
   try{
     P=await loadPlayers();PM=Object.fromEntries(P.map(p=>[p.id,p]));
+    try{const r=await fetch("values.json",{cache:"no-store"});if(r.ok)VJ=await r.json()}catch(e){}
     app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+    getRedirectResult(auth).catch(e=>{if(e&&e.code)toast(tr(loginErr(e)))});
     addEventListener("hashchange",route);
     onAuthStateChanged(auth,u=>{
-      user=u;if(unM){unM();unM=null}mine=[];
+      user=u;if(unM){unM();unM=null}if(unR){unR();unR=null}mine=[];RW=null;
+      if(u)unR=onSnapshot(doc(db,"rewards",u.uid),s=>{RW=s.exists()?s.data():null;render()},()=>{});
       if(u)unM=onSnapshot(query(collection(db,"leagues"),where("memberUids","array-contains",u.uid)),s=>{mine=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>toast("Liste des ligues indisponible ("+e.code+")"));
       route();
     });
