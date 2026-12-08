@@ -949,7 +949,7 @@ function vRank(){
   return h;
 }
 const TC={ANA:["#F47A38","#B9975B"],BOS:["#FFB81C","#111111"],BUF:["#003087","#FCB514"],CGY:["#C8102E","#F1BE48"],CAR:["#CC0000","#111111"],CHI:["#CF0A2C","#111111"],COL:["#6F263D","#236192"],CBJ:["#002654","#CE1126"],DAL:["#006847","#8F8F8C"],DET:["#CE1126","#FFFFFF"],EDM:["#041E42","#FF4C00"],FLA:["#041E42","#C8102E"],LAK:["#111111","#A2AAAD"],MIN:["#154734","#A6192E"],MTL:["#AF1E2D","#192168"],NSH:["#FFB81C","#041E42"],NJD:["#CE1126","#111111"],NYI:["#00539B","#F47D30"],NYR:["#0038A8","#CE1126"],OTT:["#C52032","#C2912C"],PHI:["#F74902","#111111"],PIT:["#FCB514","#111111"],SEA:["#001628","#99D9D9"],SJS:["#006D75","#111111"],STL:["#002F87","#FCB514"],TBL:["#002868","#FFFFFF"],TOR:["#00205B","#FFFFFF"],UTA:["#6CACE4","#010101"],VAN:["#00205B","#00843D"],VGK:["#B4975A","#333F42"],WSH:["#041E42","#C8102E"],WPG:["#041E42","#004C97"]};
-const PHOTOS=false; // passe à true quand tu auras le droit d’utiliser les photos
+let SJ;const PHOTOS=false; // passe à true quand tu auras le droit d’utiliser les photos
 window.pmClose=()=>{const e=$("pmv");if(e)e.remove();document.body.style.overflow=""};
 window.pmOpen=async id=>{
   const p=P.find(x=>x.id===id);if(!p)return;pmClose();
@@ -962,16 +962,15 @@ window.pmOpen=async id=>{
   let h;
   try{
     if(!/^\d+$/.test(p.id))throw new Error("demo");
-    const r=await fetch("https://api-web.nhle.com/v1/player/"+p.id+"/landing");if(!r.ok)throw new Error(r.status);
-    const j=await r.json();
-    const rows=(j.seasonTotals||[]).filter(x=>x.leagueAbbrev==="NHL"&&x.gameTypeId===2).sort((a,b)=>b.season-a.season).slice(0,8);
-    if(!rows.length)throw new Error("vide");
-    const ys=x=>String(x.season).slice(0,4)+"-"+String(x.season).slice(6);
-    const tn=x=>esc((x.teamName&&x.teamName.default)||"");
+    if(SJ===undefined){try{const r=await fetch("seasons.json");SJ=r.ok?(await r.json()).players:null}catch(e){SJ=null}}
+    const mp=SJ&&SJ[p.id];
+    if(!mp||!mp.length)throw new Error("vide");
+    const ys=y=>y+"-"+String(y+1).slice(2);
+    const rows=mp.slice(0,8);
     h=p.p==="G"
-     ?'<table><thead><tr><th>Saison</th><th>Équipe</th><th class="n">PJ</th><th class="n">V</th><th class="n">%A</th><th class="n">MBA</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+ys(x)+'</td><td>'+tn(x)+'</td><td class="n">'+(x.gamesPlayed||0)+'</td><td class="n">'+(x.wins||0)+'</td><td class="n">'+(x.savePctg!=null?x.savePctg.toFixed(3):'—')+'</td><td class="n">'+(x.goalsAgainstAvg!=null?x.goalsAgainstAvg.toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table>'
-     :'<table><thead><tr><th>Saison</th><th>Équipe</th><th class="n">PJ</th><th class="n">Buts</th><th class="n">Passes</th><th class="n">Pts</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+ys(x)+'</td><td>'+tn(x)+'</td><td class="n">'+(x.gamesPlayed||0)+'</td><td class="n">'+(x.goals||0)+'</td><td class="n">'+(x.assists||0)+'</td><td class="n"><strong>'+(x.points||0)+'</strong></td></tr>').join('')+'</tbody></table>';
-    h+='<p class="muted" style="font-size:12px;margin:10px 0 0"><span>PJ : matchs joués. V : victoires. %A : pourcentage d’arrêts. MBA : moyenne de buts accordés.</span></p>';
+     ?'<table><thead><tr><th>Saison</th><th>Équipe</th><th class="n">PJ</th><th class="n">%A</th><th class="n">MBA</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+ys(x[0])+'</td><td>'+esc(x[1])+'</td><td class="n">'+x[2]+'</td><td class="n">'+(x[3]!=null?x[3].toFixed(3):'—')+'</td><td class="n">'+(x[4]!=null?x[4].toFixed(2):'—')+'</td></tr>').join('')+'</tbody></table>'
+     :'<table><thead><tr><th>Saison</th><th>Équipe</th><th class="n">PJ</th><th class="n">Buts</th><th class="n">Passes</th><th class="n">Pts</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+ys(x[0])+'</td><td>'+esc(x[1])+'</td><td class="n">'+x[2]+'</td><td class="n">'+x[3]+'</td><td class="n">'+x[4]+'</td><td class="n"><strong>'+(x[3]+x[4])+'</strong></td></tr>').join('')+'</tbody></table>';
+    h+='<p class="muted" style="font-size:12px;margin:10px 0 0"><span>PJ : matchs joués. %A : pourcentage d’arrêts. MBA : moyenne de buts accordés.</span></p>';
   }catch(e){
     h='<p class="muted"><span>Les saisons passées ne sont pas disponibles pour le moment.</span></p>';
   }
