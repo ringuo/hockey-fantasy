@@ -95,7 +95,8 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 
 .cl .clr{cursor:pointer}.cl .clr.me td{background:var(--hov)}.cl .clr.lead td{border-top:2px solid var(--brass)}
 .cl td.best{color:var(--accent);font-weight:700}.cl .cld td{background:var(--bg);padding-top:6px;padding-bottom:10px}
-.cl th,.cl td{white-space:nowrap}.cl .cld td{white-space:normal}.cl .sm{display:none}
+.cl th,.cl td{white-space:nowrap}.cl .cld td{white-space:normal}.cl .sm,.rk .sm{display:none}
+.rk col.c3{width:84px}
 table.rk{table-layout:fixed}
 .rk th,.rk td{height:48px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;line-height:1.2}
 .rk tbody tr{cursor:pointer}.rk tbody tr:hover,.rk tbody tr:focus{background:color-mix(in srgb,var(--navy2) 8%,transparent);outline:none}
@@ -110,7 +111,7 @@ table.rk{table-layout:fixed}
 .pmx{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.28);color:#fff;border:0;border-radius:999px;width:34px;height:34px;font-size:20px;cursor:pointer}
 .pmc{padding:14px 18px 20px}.pmc table th,.pmc table td{padding:8px 6px;font-size:14px;white-space:nowrap}
 .pmc .n{text-align:right}
-@media(max-width:600px){.cl th,.cl td{padding:9px 6px;font-size:13px}.cl .rank{font-size:22px}.cl .hm,.rk .hm{display:none}.cl .lg{display:none}.cl .sm{display:inline}}
+@media(max-width:600px){.cl th,.cl td{padding:9px 6px;font-size:13px}.cl .rank{font-size:22px}.rk col.c3{width:62px}.rk th,.rk td{padding:0 6px}.cl .hm,.rk .hm{display:none}.cl .lg,.rk .lg{display:none}.cl .sm,.rk .sm{display:inline}}
 
 /* ----- Tableau d'affichage : les chiffres sont la signature du site ----- */
 .lb{border-left:6px solid var(--line)}
@@ -1016,10 +1017,10 @@ function stBody(){
   const key={proj:x=>-x.r,pts:x=>-x.s,tot:x=>-(x.s+x.r)}[stS];
   rows.sort(stS==="name"?(a,b)=>a.p.n.localeCompare(b.p.n):(a,b)=>key(a)-key(b));
   const shown=rows.slice(0,stN);
-  let h='<p class="muted" style="margin:0 0 8px"><b>'+rows.length+'</b> <span>joueurs</span></p>';
+  let h='<p class="muted" style="margin:0 0 8px"><b>'+rows.length+'</b> <span>joueurs</span> · <span>Clique sur un joueur pour voir ses saisons.</span></p>';
   if(!rows.length)return h+'<div class="card"><span>Aucun joueur ne correspond à ta recherche.</span></div>';
-  h+='<div class="scroll"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>Poste</th><th class="n">Points cette saison</th><th class="n">Projection pour le reste</th><th class="n">Total projeté</th><th>Détail de la saison</th></tr></thead><tbody>'+
-    shown.map((x,i)=>'<tr><td class="muted">'+(i+1)+'</td><td><strong>'+esc(x.p.n)+'</strong></td><td>'+esc(x.p.t)+'</td><td>'+POS[x.p.p]+'</td><td class="n">'+fmt(x.s)+'</td><td class="n">'+fmt(x.r)+'</td><td class="n"><strong>'+fmt(x.s+x.r)+'</strong></td><td class="muted">'+stDet(x.p)+'</td></tr>').join('')+
+  h+='<div><table class="rk"><colgroup><col style="width:46px"><col><col class="hm" style="width:68px"><col class="hm" style="width:110px"><col class="c3"><col class="c3"><col class="c3"></colgroup><thead><tr><th>#</th><th>Joueur</th><th class="hm">Équipe</th><th class="hm">Poste</th><th class="n"><span class="lg">Points cette saison</span><span class="sm">Pts</span></th><th class="n"><span class="lg">Projection pour le reste</span><span class="sm">Reste</span></th><th class="n"><span class="lg">Total projeté</span><span class="sm">Total</span></th></tr></thead><tbody>'+
+    shown.map((x,i)=>'<tr tabindex="0" onclick="pmOpen(\''+esc(x.p.id)+'\')" onkeydown="if(event.key===\'Enter\')pmOpen(\''+esc(x.p.id)+'\')"><td class="muted">'+(i+1)+'</td><td><strong>'+esc(x.p.n)+'</strong></td><td class="hm">'+esc(x.p.t)+'</td><td class="hm">'+POS[x.p.p]+'</td><td class="n">'+fmt(x.s)+'</td><td class="n">'+fmt(x.r)+'</td><td class="n"><strong>'+fmt(x.s+x.r)+'</strong></td></tr>').join('')+
     '</tbody></table></div>';
   if(rows.length>stN)h+='<div class="row" style="margin-top:12px"><button class="btn alt" onclick="stMore()">Afficher plus de joueurs</button></div>';
   return h;
