@@ -21,8 +21,12 @@ import { pathToFileURL } from "node:url";
 const WEB = "https://api-web.nhle.com/v1";
 const STATS = "https://api.nhle.com/stats/rest/en";
 
-// Même pointage que le site : buts, passes, tirs, victoires, arrêts, buts alloués
-export const DEFAULT_SCORING = { G: 3, A: 2, S: 0.4, W: 4, V: 0.2, GA: -1 };
+// Même pointage par défaut que le site. Les statistiques supplémentaires sont à 0 : le site les calcule
+// avec le pointage de chaque ligue. (SO = bonus de blanchissage, en plus de la victoire : 2 + 3 = 5 points.)
+export const DEFAULT_SCORING = { G: 1, A: 1, PPP: 0, SHP: 0, GWG: 0, PM: 0, PIM: 0, S: 0, HIT: 0, BLK: 0, TK: 0, GV: 0, W: 2, SO: 3, L: 0, OTL: 0, V: 0, GA: 0 };
+// Statistiques suivies. Les trois premières de chaque groupe sont la base (a, b, c) du format du site.
+export const SK_FIELDS = ["g", "a", "s", "ppp", "shp", "gwg", "pm", "pim", "hit", "blk", "tk", "gv"];
+export const GL_FIELDS = ["w", "v", "ga", "so", "l", "otl"];
 
 export const CONFIG = {
   priorGames: 10,        // poids de la moyenne du poste (en matchs) pour stabiliser une petite saison
@@ -89,11 +93,13 @@ async function summary(kind, season, extra = "", endpoint = "summary") {
 const lastTeam = (s) => String(s ?? "").split(",").pop().trim();
 const posGroup = (p) => (p === "G" ? "G" : p === "D" ? "D" : p === "C" ? "C" : "A"); // L et R = ailiers
 
-function normalizeSkater(r) {
+function normalizeSkater(r, rt = {}) {
   return {
     id: r.playerId, name: r.skaterFullName ?? r.lastName, pos: posGroup(r.positionCode),
     team: lastTeam(r.teamAbbrevs), gp: r.gamesPlayed ?? 0,
     g: r.goals ?? 0, a: r.assists ?? 0, s: r.shots ?? 0,
+    ppp: r.ppPoints ?? 0, shp: r.shPoints ?? 0, gwg: r.gameWinningGoals ?? 0, pm: r.plusMinus ?? 0, pim: r.penaltyMinutes ?? 0,
+    hit: rt.hits ?? 0, blk: rt.blockedShots ?? 0, tk: rt.takeaways ?? 0, gv: rt.giveaways ?? 0,
   };
 }
 function normalizeGoalie(r) {
@@ -101,6 +107,7 @@ function normalizeGoalie(r) {
     id: r.playerId, name: r.goalieFullName ?? r.lastName, pos: "G",
     team: lastTeam(r.teamAbbrevs), gp: r.gamesPlayed ?? 0, gs: r.gamesStarted ?? r.gamesPlayed ?? 0,
     w: r.wins ?? 0, v: r.saves ?? 0, ga: r.goalsAgainst ?? 0,
+    so: r.shutouts ?? 0, l: r.losses ?? 0, otl: r.otLosses ?? 0,
   };
 }
 
@@ -124,6 +131,15 @@ export async function fetchLeague(season = currentSeasonId()) {
   let skR = [], glR = [];
   try { [skR, glR] = await Promise.all([summary("skater", season, recentExp), summary("goalie", season, recentExp)]); }
   catch (e) { console.warn("Forme récente indisponible, saison seulement :", e.message); }
+  // Mises en échec, tirs bloqués, récupérations et pertes de rondelle : rapport « realtime » (facultatif)
+  const rtMap = (rows) => new Map(rows.map((r) => [r.playerId, r]));
+  let rt = new Map(), rtR = new Map();
+  try {
+    rt = rtMap(await summary("skater", season, "", "realtime"));
+    console.log(`  ${rt.size} patineurs avec mises en échec et tirs bloqués.`);
+    if (DEBUG && rt.size) console.log("Exemple realtime brut :", JSON.stringify([...rt.values()][0]));
+    try { rtR = rtMap(await summary("skater", season, recentExp, "realtime")); } catch (e) { console.warn("Forme récente (mises en échec, tirs bloqués) indisponible :", e.message); }
+  } catch (e) { console.warn("Mises en échec et tirs bloqués indisponibles (ces points seront à 0) :", e.message); }
 
   const standings = await getJson(`${WEB}/standings/now`);
   const tris = (standings.standings ?? []).map((t) => t.teamAbbrev?.default).filter(Boolean);
@@ -141,8 +157,8 @@ export async function fetchLeague(season = currentSeasonId()) {
     console.log(`  ${birth.size} dates de naissance reçues.`);
   } catch (e) { console.warn("Âge indisponible (le calculateur dynasty utilisera l'âge inconnu) :", e.message); }
 
-  const recent = new Map([...skR.map(normalizeSkater), ...glR.map(normalizeGoalie)].map((p) => [p.id, p]));
-  const players = [...sk.map(normalizeSkater), ...gl.map(normalizeGoalie)]
+  const recent = new Map([...skR.map((r) => normalizeSkater(r, rtR.get(r.playerId))), ...glR.map(normalizeGoalie)].map((p) => [p.id, p]));
+  const players = [...sk.map((r) => normalizeSkater(r, rt.get(r.playerId))), ...gl.map(normalizeGoalie)]
     .map((p) => ({ ...p, birth: birth.get(p.id) ?? null, recent: recent.get(p.id) ?? null }));
   return { season, players, teams };
 }
@@ -163,7 +179,7 @@ function priors(players, fields, nKey) {
   for (const pos of ["C", "A", "D", "G"]) {
     const grp = players.filter((p) => p.pos === pos && p[nKey] >= 5);
     const n = grp.reduce((s, p) => s + p[nKey], 0) || 1;
-    out[pos] = Object.fromEntries(fields.map((f) => [f, grp.reduce((s, p) => s + p[f], 0) / n]));
+    out[pos] = Object.fromEntries(fields.map((f) => [f, grp.reduce((s, p) => s + (p[f] ?? 0), 0) / n]));
   }
   return out;
 }
@@ -172,11 +188,11 @@ export function project(league, scoring = DEFAULT_SCORING, cfg = CONFIG) {
   const { players, teams } = league;
   const hist = league.history ?? {}; // { id: {gp,g,a,s} } produit par historique/build-history.mjs
   const skaters = players.filter((p) => p.pos !== "G"), goalies = players.filter((p) => p.pos === "G");
-  const pr = { ...priors(skaters, ["g", "a", "s"], "gp"), G: priors(goalies, ["w", "v", "ga"], "gs").G };
+  const pr = { ...priors(skaters, SK_FIELDS, "gp"), G: priors(goalies, GL_FIELDS, "gs").G };
 
   return players.map((p) => {
     const isG = p.pos === "G";
-    const fields = isG ? ["w", "v", "ga"] : ["g", "a", "s"];
+    const fields = isG ? GL_FIELDS : SK_FIELDS;
     const n = isG ? p.gs : p.gp;
     const t = teams[p.team] ?? { played: 0, remaining: 0 };
 
@@ -186,33 +202,36 @@ export function project(league, scoring = DEFAULT_SCORING, cfg = CONFIG) {
       // (gardiens : arrêts et buts alloués seulement, MoneyPuck n'a pas les victoires)
       const h = hist[p.id], ok = (!isG || cfg.useGoalieHistory) && h && h.gp > 0 && Number.isFinite(h[f]);
       const base = ok ? shrink(h[f], h.gp, pr[p.pos][f], cfg.historyPriorGames) : pr[p.pos][f];
-      const season = shrink(p[f], n, base, ok ? cfg.historyGames : cfg.priorGames);
+      const season = shrink(p[f] ?? 0, n, base, ok ? cfg.historyGames : cfg.priorGames);
       const r = p.recent;
       const rn = r ? (isG ? r.gs : r.gp) : 0;
-      rate[f] = r && rn > 0 ? shrink(r[f], rn, season, cfg.recentPriorGames) : season;
+      rate[f] = r && rn > 0 ? shrink(r[f] ?? 0, rn, season, cfg.recentPriorGames) : season;
     }
 
-    const perGame = isG
-      ? rate.w * scoring.W + rate.v * scoring.V + rate.ga * scoring.GA
-      : rate.g * scoring.G + rate.a * scoring.A + rate.s * scoring.S;
+    // points = somme de (statistique × pointage), pour toutes les statistiques suivies
+    const dot = (get) => fields.reduce((t, f) => t + (get(f) || 0) * (scoring[f.toUpperCase()] || 0), 0);
+    const perGame = dot((f) => rate[f]);
 
     const share = t.played > 0 ? n / t.played : 0;
     const avail = isG ? Math.min(Math.max(share, 0), cfg.maxStartShare)
                       : Math.min(Math.max(share, cfg.minAvailability), 1);
     const expectedGames = t.remaining * avail;
-    const seasonPoints = isG
-      ? p.w * scoring.W + p.v * scoring.V + p.ga * scoring.GA
-      : p.g * scoring.G + p.a * scoring.A + p.s * scoring.S;
+    const seasonPoints = dot((f) => p[f]);
 
     const r1 = (x) => Math.round(x * 10) / 10;
     // Statistiques brutes (a, b, c = buts/passes/tirs ou victoires/arrêts/buts alloués),
     // pour que le site recalcule les points avec son propre pointage.
-    const stat = isG ? [p.w, p.v, p.ga] : [p.g, p.a, p.s];
+    const stat = fields.slice(0, 3).map((f) => p[f] ?? 0);
     const rest = fields.map((f) => rate[f] * expectedGames);
+    // Autres statistiques (PPP, HIT, BLK, SO...), nommées comme dans le pointage du site
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const seasonExtra = {}, restExtra = {};
+    fields.slice(3).forEach((f, i) => { seasonExtra[f.toUpperCase()] = p[f] ?? 0; restExtra[f.toUpperCase()] = r2(rest[i + 3]); });
     return {
       id: p.id, name: p.name, pos: p.pos, team: p.team, gp: p.gp, birth: p.birth ?? null,
       season: { a: stat[0], b: stat[1], c: stat[2] },
       rest: { a: r1(rest[0]), b: r1(rest[1]), c: r1(rest[2]) },
+      seasonExtra, restExtra,
       seasonPoints: r1(seasonPoints), pointsPerGame: Math.round(perGame * 100) / 100,
       remainingTeamGames: t.remaining, expectedGames: r1(expectedGames),
       projectedRest: r1(perGame * expectedGames),

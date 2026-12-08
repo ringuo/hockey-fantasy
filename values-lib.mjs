@@ -11,7 +11,8 @@
  */
 
 //#region seed
-const VL_SC = { G: 3, A: 2, S: 0.4, W: 4, V: 0.2, GA: -1 };
+const VL_SC = { G: 1, A: 1, S: 0, W: 2, V: 0, GA: 0, SO: 3, L: 0, OTL: 0, PPP: 0, SHP: 0, GWG: 0, PM: 0, PIM: 0, HIT: 0, BLK: 0, TK: 0, GV: 0 };
+const VL_XS = ["PPP", "SHP", "GWG", "PM", "PIM", "HIT", "BLK", "TK", "GV"], VL_XG = ["SO", "L", "OTL"]; // statistiques supplémentaires (patineurs, gardiens)
 const VL_CAPS = { A: 6, D: 4, G: 2 };
 const VL_SKATER_AGE = { 20: 1.35, 21: 1.3, 22: 1.25, 23: 1.2, 24: 1.12, 25: 1.06, 26: 1.02, 27: 1, 28: 0.95, 29: 0.88, 30: 0.8, 31: 0.7, 32: 0.6, 33: 0.5 };
 const VL_GOALIE_AGE = { 22: 1.2, 23: 1.18, 24: 1.15, 25: 1.12, 26: 1.1, 27: 1.05, 28: 1.05, 29: 1.05, 30: 1.05, 31: 1, 32: 0.9, 33: 0.8, 34: 0.7 };
@@ -25,11 +26,16 @@ function vlAgeOf(birth, now) {
   const t = Date.parse(birth);
   return Number.isFinite(t) ? ((now ?? Date.now()) - t) / 31557600000 : 0;
 }
-// rows : { id, p ("A"|"D"|"G"), ra, rb, rc (stats projetées pour le reste), eg (matchs attendus), rg (matchs restants de l'équipe), ag (âge), fr (points projetés fixes, ancien format) }
+// rows : { id, p ("A"|"D"|"G"), ra, rb, rc (stats projetées pour le reste), rx (autres statistiques projetées : PPP, HIT, BLK, SO...), eg (matchs attendus), rg (matchs restants de l'équipe), ag (âge), fr (points projetés fixes, ancien format) }
 function seedValues(rows, o = {}) {
   const mode = o.mode === "dynasty" ? "dynasty" : "redraft";
   const sc = { ...VL_SC, ...(o.sc || {}) }, caps = { ...VL_CAPS, ...(o.caps || {}) }, teams = o.teams > 0 ? o.teams : 12;
-  const pv = (r) => r.fr != null ? r.fr : r.p === "G" ? (r.ra || 0) * sc.W + (r.rb || 0) * sc.V + (r.rc || 0) * sc.GA : (r.ra || 0) * sc.G + (r.rb || 0) * sc.A + (r.rc || 0) * sc.S;
+  const pv = (r) => {
+    if (r.fr != null) return r.fr;
+    let t = r.p === "G" ? (r.ra || 0) * sc.W + (r.rb || 0) * sc.V + (r.rc || 0) * sc.GA : (r.ra || 0) * sc.G + (r.rb || 0) * sc.A + (r.rc || 0) * sc.S;
+    if (r.rx) for (const z of (r.p === "G" ? VL_XG : VL_XS)) t += (r.rx[z] || 0) * (sc[z] || 0);
+    return t;
+  };
   const x = rows.map((r) => {
     const rest = pv(r);
     if (mode === "redraft") return rest;

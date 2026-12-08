@@ -232,7 +232,7 @@ var D={
 "Pour un pool par boîtes : nombre de boîtes par poste.":"For a box pool: number of boxes per position.",
 "Attaquants":"Forwards","Défenseurs":"Defensemen","Gardiens":"Goalies","Attaquant":"Forward","Défenseur":"Defenseman","Gardien":"Goalie","A":"F","DÉM":"DEMO",
 "Pointage":"Scoring","Créer la ligue":"Create league","Annuler":"Cancel","Tu pourras inviter tes amis avec un lien une fois la ligue créée.":"You can invite your friends with a link once the league is created.",
-"Par but":"Per goal","Par passe":"Per assist","Par tir au but":"Per shot on goal","Par victoire (gardien)":"Per win (goalie)","Par arrêt":"Per save","Par but alloué":"Per goal against",
+"Par but":"Per goal","Par passe":"Per assist","Par tir au but":"Per shot on goal","Par victoire (gardien)":"Per win (goalie)","Par arrêt":"Per save","Par but alloué":"Per goal against","Par point en avantage numérique":"Per power-play point","Par point en infériorité numérique":"Per short-handed point","Par but gagnant":"Per game-winning goal","Par point de +/-":"Per +/- point","Par minute de pénalité":"Per penalty minute","Par mise en échec":"Per hit","Par tir bloqué":"Per blocked shot","Par récupération de rondelle":"Per takeaway","Par perte de rondelle":"Per giveaway","Bonus de blanchissage (en plus de la victoire)":"Shutout bonus (on top of the win)","Par défaite (gardien)":"Per loss (goalie)","Par défaite en prolongation ou en tirs de barrage (gardien)":"Per overtime or shootout loss (goalie)","Patineurs":"Skaters","Gardiens":"Goalies",
 "Poste":"Position","Tous":"All",
 "Le repêchage de cette ligue a déjà commencé, il n’est plus possible de la rejoindre.":"This league’s draft has already started, so it can no longer be joined.","Rejoindre la ligue":"Join the league",
 "Classement":"Standings","(toi)":"(you)","Aucun choix pour le moment.":"No picks yet.","Aucun joueur.":"No players.",
@@ -401,8 +401,11 @@ import {getAuth,onAuthStateChanged,signInWithPopup,signInWithRedirect,getRedirec
 import {getFirestore,doc,collection,query,where,onSnapshot,addDoc,updateDoc,deleteDoc,runTransaction,arrayUnion,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const POS={A:"Attaquant",D:"Défenseur",G:"Gardien"};
-const DEF_SC={G:3,A:2,S:.4,W:4,V:.2,GA:-1};
-const SCL={G:"Par but",A:"Par passe",S:"Par tir au but",W:"Par victoire (gardien)",V:"Par arrêt",GA:"Par but alloué"};
+const DEF_SC={G:1,A:1,PPP:0,SHP:0,GWG:0,PM:0,PIM:0,S:0,HIT:0,BLK:0,TK:0,GV:0,W:2,SO:3,L:0,OTL:0,V:0,GA:0};
+const XS=["PPP","SHP","GWG","PM","PIM","HIT","BLK","TK","GV"],XG=["SO","L","OTL"]; // statistiques supplémentaires (patineurs, gardiens)
+function scGrp(fn){return SCG.map(([t,ks])=>'<h4 style="margin:14px 0 6px">'+t+'</h4><div class="grid">'+ks.map(fn).join('')+'</div>').join('')}
+const SCG=[["Patineurs",["G","A","PPP","SHP","GWG","PM","PIM","S","HIT","BLK","TK","GV"]],["Gardiens",["W","SO","L","OTL","V","GA"]]];
+const SCL={G:"Par but",A:"Par passe",PPP:"Par point en avantage numérique",SHP:"Par point en infériorité numérique",GWG:"Par but gagnant",PM:"Par point de +/-",PIM:"Par minute de pénalité",S:"Par tir au but",HIT:"Par mise en échec",BLK:"Par tir bloqué",TK:"Par récupération de rondelle",GV:"Par perte de rondelle",W:"Par victoire (gardien)",SO:"Bonus de blanchissage (en plus de la victoire)",L:"Par défaite (gardien)",OTL:"Par défaite en prolongation ou en tirs de barrage (gardien)",V:"Par arrêt",GA:"Par but alloué"};
 let app,auth,db,user=null,P=[],srcLabel="",PM={},keepTarget="",mine=[],unL=null,unM=null,lref=null,L=null,lerr="",tab="classement",flt="ALL",busy=false,TR=[],unT=null,tp="",tGive=new Set(),tAsk=new Set();
 
 const $=id=>document.getElementById(id);
@@ -428,14 +431,16 @@ async function loadPlayers(){
   const all=(j&&j.players)||[];
   const rows=all.filter(p=>p.id!=null&&p.name&&p.pos&&((p.season&&p.rest)||(p.seasonPoints!=null&&p.projectedRest!=null))).sort((a,b)=>b.projectedRest-a.projectedRest).slice(0,1500);
   if(rows.length){srcLabel="projections du "+((j.generatedAt||"").slice(0,10)||"fichier")+", "+rows.length+" joueurs";
-    return rows.map(p=>p.season&&p.rest?{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:+p.season.a||0,b:+p.season.b||0,c:+p.season.c||0,ra:+p.rest.a||0,rb:+p.rest.b||0,rc:+p.rest.c||0,eg:+p.expectedGames||0,rg:+p.remainingTeamGames||0,bd:p.birth||""}:{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:0,b:0,c:0,ra:0,rb:0,rc:0,fs:+p.seasonPoints||0,fr:+p.projectedRest||0})}
+    return rows.map(p=>p.season&&p.rest?{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:+p.season.a||0,b:+p.season.b||0,c:+p.season.c||0,ra:+p.rest.a||0,rb:+p.rest.b||0,rc:+p.rest.c||0,x:p.seasonExtra||null,rx:p.restExtra||null,eg:+p.expectedGames||0,rg:+p.remainingTeamGames||0,bd:p.birth||""}:{id:String(p.id),n:p.name,p:p.pos==="C"?"A":p.pos,t:p.team||"",a:0,b:0,c:0,ra:0,rb:0,rc:0,fs:+p.seasonPoints||0,fr:+p.projectedRest||0})}
   srcLabel="joueurs fictifs, "+(why||"fichier invalide");return demoPlayers();
 }
 
 /* ---------- Calculs ---------- */
 const sc=()=>({...DEF_SC,...(L.sc||{})});
-const val=(p,a,b,c)=>{const k=sc();return p.p==="G"?a*k.W+b*k.V+c*k.GA:a*k.G+b*k.A+c*k.S};
-const pts=p=>p.fs!=null?p.fs:val(p,p.a,p.b,p.c), proj=p=>p.fr!=null?p.fr:val(p,p.ra||0,p.rb||0,p.rc||0);
+// points = statistiques de base (a, b, c) + statistiques supplémentaires (x : PPP, HIT, BLK, SO...) × pointage k
+const scoreOf=(p,k,a,b,c,x)=>{let t=p.p==="G"?a*k.W+b*k.V+c*k.GA:a*k.G+b*k.A+c*k.S;if(x)for(const z of(p.p==="G"?XG:XS))t+=(x[z]||0)*(k[z]||0);return t};
+const val=(p,a,b,c,x)=>scoreOf(p,sc(),a,b,c,x);
+const pts=p=>p.fs!=null?p.fs:val(p,p.a,p.b,p.c,p.x), proj=p=>p.fr!=null?p.fr:val(p,p.ra||0,p.rb||0,p.rc||0,p.rx);
 // Les centres et les ailiers forment un seul poste « Attaquant » (anciennes ligues : C + A additionnés).
 const capsOf=c=>{const k=c.caps||{};if(k.C===undefined)return k;return {A:(k.A||0)+(k.C||0),D:k.D||0,G:k.G||0}};
 const rounds=c=>Object.values(capsOf(c)).reduce((a,b)=>a+b,0);
@@ -602,7 +607,7 @@ function vNew(){
    '<div class="grid" id="o-dynasty" style="display:none">'+f("lk","Keepers max par équipe",6)+'</div><div class="grid" id="o-boites" style="display:none">'+f("lb","Joueurs par boîte (2 à 12)",5)+'</div></div>'+
    '<div class="card"><strong>Réglages de base</strong><div class="grid" style="margin-top:10px"><label class="f">Nom de la ligue<input id="ln" maxlength="40"></label><label class="f">Ton nom d’équipe<input id="lt" maxlength="24" value="'+esc(user.displayName||"")+'"></label>'+f("lm","Nombre d’équipes (2 à 12, jusqu’à 200 pour un pool)",8)+'</div></div>'+
    '<div class="card"><strong>Joueurs par équipe</strong><p class="muted">Pour un pool par boîtes : nombre de boîtes par poste.</p><div class="grid" style="margin-top:10px">'+f("cA","Attaquants",6)+f("cD","Défenseurs",4)+f("cG","Gardiens",2)+'</div></div>'+
-   '<div class="card"><strong>Pointage</strong><div class="grid" style="margin-top:10px">'+Object.keys(DEF_SC).map(k=>f("s"+k,SCL[k],DEF_SC[k],0.1)).join('')+'</div></div>'+
+   '<div class="card"><strong>Pointage</strong>'+scGrp(k=>f("s"+k,SCL[k],DEF_SC[k],0.05))+'</div>'+
    '<div class="row"><button class="btn" onclick="createLeague()" '+(busy?'disabled':'')+'>Créer la ligue</button><a class="btn alt" style="text-decoration:none" href="#/ligues">Annuler</a></div><p class="muted">Tu pourras inviter tes amis avec un lien une fois la ligue créée.</p>';
 }
 function teamName(uid){return esc((L.members[uid]||{}).team||"?")}
@@ -689,7 +694,7 @@ function vReglages(){
   let h='<h2>Réglages</h2><p class="muted">Format : '+FMT[F]+'</p>';
   h+='<div class="card"><strong>Inviter des amis</strong><p class="muted">Envoie ce lien : en l’ouvrant et en se connectant, ils peuvent rejoindre la ligue'+(open?'':' (fermée)')+'.</p><div class="row"><input id="lk" class="link" readonly value="'+esc(link())+'" onfocus="this.select()"><button class="btn" onclick="copyLink()">Copier le lien</button></div></div>';
   h+='<div class="card"><strong>'+(F==="boites"?'Participants':'Équipes')+' ('+L.memberUids.length+' / '+L.max+')</strong><ul>'+L.memberUids.map(u=>'<li>'+teamName(u)+' <span class="muted">· '+esc(L.members[u].by)+(u===L.ownerUid?' · commissaire':'')+'</span></li>').join('')+'</ul></div>';
-  h+='<div class="card"><strong>Pointage</strong>'+(own?'':'<p class="muted">Seul le commissaire peut le modifier.</p>')+'<div class="grid" style="margin-top:10px">'+Object.keys(DEF_SC).map(x=>nf("sc."+x,SCL[x],k[x],0.1,dis)).join('')+'</div></div>';
+  h+='<div class="card"><strong>Pointage</strong>'+(own?'':'<p class="muted">Seul le commissaire peut le modifier.</p>')+scGrp(x=>nf("sc."+x,SCL[x],k[x],0.05,dis))+'</div>';
   h+='<div class="card"><strong>Ligue</strong><div class="grid" style="margin-top:10px"><label class="f">Nom<input value="'+esc(L.name)+'" maxlength="40"'+dis+' onchange="setF(\'name\',this.value.trim()||tr(\'Ma ligue\'))"></label>'+
     '<label class="f">'+(F==="boites"?'Participants max':'Équipes max')+'<input type="number" value="'+L.max+'"'+(own&&open?'':' disabled')+' onchange="setMax(this)"></label>'+
     Object.keys(POS).map(c=>'<label class="f">'+(F==="boites"?'Boîtes de '+POS[c].toLowerCase()+'s':POS[c]+'s par équipe')+'<input type="number" value="'+capsOf(L)[c]+'"'+lockCaps+' onchange="setCap(\''+c+'\',this)"></label>').join('')+
@@ -804,7 +809,8 @@ function vEchanges(){
 
 /* ---------- Valeur des joueurs : calculateur d'échange, votes, classement ---------- */
 /* VALUES-LIB-START (copie de valeurs/values-lib.mjs, ne pas modifier ici) */
-const VL_SC = { G: 3, A: 2, S: 0.4, W: 4, V: 0.2, GA: -1 };
+const VL_SC = { G: 1, A: 1, S: 0, W: 2, V: 0, GA: 0, SO: 3, L: 0, OTL: 0, PPP: 0, SHP: 0, GWG: 0, PM: 0, PIM: 0, HIT: 0, BLK: 0, TK: 0, GV: 0 };
+const VL_XS = ["PPP", "SHP", "GWG", "PM", "PIM", "HIT", "BLK", "TK", "GV"], VL_XG = ["SO", "L", "OTL"]; // statistiques supplémentaires (patineurs, gardiens)
 const VL_CAPS = { A: 6, D: 4, G: 2 };
 const VL_SKATER_AGE = { 20: 1.35, 21: 1.3, 22: 1.25, 23: 1.2, 24: 1.12, 25: 1.06, 26: 1.02, 27: 1, 28: 0.95, 29: 0.88, 30: 0.8, 31: 0.7, 32: 0.6, 33: 0.5 };
 const VL_GOALIE_AGE = { 22: 1.2, 23: 1.18, 24: 1.15, 25: 1.12, 26: 1.1, 27: 1.05, 28: 1.05, 29: 1.05, 30: 1.05, 31: 1, 32: 0.9, 33: 0.8, 34: 0.7 };
@@ -822,7 +828,12 @@ function vlAgeOf(birth, now) {
 function seedValues(rows, o = {}) {
   const mode = o.mode === "dynasty" ? "dynasty" : "redraft";
   const sc = { ...VL_SC, ...(o.sc || {}) }, caps = { ...VL_CAPS, ...(o.caps || {}) }, teams = o.teams > 0 ? o.teams : 12;
-  const pv = (r) => r.fr != null ? r.fr : r.p === "G" ? (r.ra || 0) * sc.W + (r.rb || 0) * sc.V + (r.rc || 0) * sc.GA : (r.ra || 0) * sc.G + (r.rb || 0) * sc.A + (r.rc || 0) * sc.S;
+  const pv = (r) => {
+    if (r.fr != null) return r.fr;
+    let t = r.p === "G" ? (r.ra || 0) * sc.W + (r.rb || 0) * sc.V + (r.rc || 0) * sc.GA : (r.ra || 0) * sc.G + (r.rb || 0) * sc.A + (r.rc || 0) * sc.S;
+    if (r.rx) for (const z of (r.p === "G" ? VL_XG : VL_XS)) t += (r.rx[z] || 0) * (sc[z] || 0);
+    return t;
+  };
   const x = rows.map((r) => {
     const rest = pv(r);
     if (mode === "redraft") return rest;
@@ -857,7 +868,7 @@ function vCtx(){const l=vl&&mine.find(x=>x.id===vl);return{sc:{...DEF_SC,...((l&
 function vVals(){
   const c=vCtx(),key=vm+"|"+JSON.stringify(c)+"|"+P.length+"|"+(VJ?VJ.updatedAt:"");
   if(vCache&&vCache.key===key)return vCache.m;
-  const now=Date.now(),rows=P.map(p=>({id:p.id,p:p.p,ra:p.ra,rb:p.rb,rc:p.rc,eg:p.eg,rg:p.rg,ag:vlAgeOf(p.bd,now),fr:p.fr!=null?p.fr:null}));
+  const now=Date.now(),rows=P.map(p=>({id:p.id,p:p.p,ra:p.ra,rb:p.rb,rc:p.rc,rx:p.rx||null,eg:p.eg,rg:p.rg,ag:vlAgeOf(p.bd,now),fr:p.fr!=null?p.fr:null}));
   const m=applyAdjust(seedValues(rows,{mode:vm,sc:c.sc,caps:c.caps,teams:c.teams}),VJ&&VJ.theta?VJ.theta[vm]:null);
   vCache={key,m};return m;
 }
@@ -903,10 +914,10 @@ window.vVote=id=>{
 window.vSkip=()=>{if(vPair)vMark(vPair.a+"_"+vPair.b);vPair=vPickPair();render()};
 
 function vCard(p,V){
-  const a=vAge(p),pt=p.fs!=null?p.fs:val0(p,p.a,p.b,p.c),pr=p.fr!=null?p.fr:val0(p,p.ra||0,p.rb||0,p.rc||0);
+  const a=vAge(p),pt=p.fs!=null?p.fs:val0(p,p.a,p.b,p.c,p.x),pr=p.fr!=null?p.fr:val0(p,p.ra||0,p.rb||0,p.rc||0,p.rx);
   return'<button class="vcard" onclick="vVote(\''+p.id+'\')"'+(vBusy?' disabled':'')+'><strong>'+esc(p.n)+'</strong><span class="muted">'+esc(p.t)+' · '+POS[p.p]+(a?' · '+a+' <span>ans</span>':'')+'</span><span class="vst"><span>Points cette saison</span> <b>'+fmt(pt)+'</b></span><span class="vst"><span>Projection pour le reste</span> <b>'+fmt(pr)+'</b></span></button>';
 }
-const val0=(p,a,b,c)=>{const k=DEF_SC;return p.p==="G"?a*k.W+b*k.V+c*k.GA:a*k.G+b*k.A+c*k.S};
+const val0=(p,a,b,c,x)=>scoreOf(p,DEF_SC,a,b,c,x);
 
 function vCalc(V){
   const dl='<datalist id="vpl">'+[...P].sort((a,b)=>(V.get(b.id)||0)-(V.get(a.id)||0)).slice(0,700).map(p=>'<option value="'+esc(vLabel(p))+'"></option>').join('')+'</datalist>';
@@ -1002,8 +1013,8 @@ function vValeurs(){
 
 /* ---------- Statistiques (page publique) ---------- */
 let stF="ALL",stQ="",stS="proj",stN=60,stSc={...DEF_SC};
-const stVal=(p,a,b,c)=>{const k=stSc;return p.p==="G"?a*k.W+b*k.V+c*k.GA:a*k.G+b*k.A+c*k.S};
-const stPts=p=>p.fs!=null?p.fs:stVal(p,p.a,p.b,p.c), stProj=p=>p.fr!=null?p.fr:stVal(p,p.ra||0,p.rb||0,p.rc||0);
+const stVal=(p,a,b,c,x)=>scoreOf(p,stSc,a,b,c,x);
+const stPts=p=>p.fs!=null?p.fs:stVal(p,p.a,p.b,p.c,p.x), stProj=p=>p.fr!=null?p.fr:stVal(p,p.ra||0,p.rb||0,p.rc||0,p.rx);
 const stNorm=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 function stDet(p){
   if(p.fs!=null)return'<span class="muted">—</span>';
@@ -1038,7 +1049,7 @@ function vStats(){
    '<div class="card"><div class="row"><label class="f"><span>Rechercher un joueur ou une équipe</span><input type="search" placeholder="Rechercher un joueur ou une équipe" value="'+esc(stQ)+'" oninput="stSet(\'Q\',this.value)"></label>'+
    '<label class="f"><span>Poste</span><select onchange="stSet(\'F\',this.value)"><option value="ALL">Tous</option>'+Object.keys(POS).map(k=>'<option value="'+k+'"'+(stF===k?' selected':'')+'>'+POS[k]+'</option>').join('')+'</select></label>'+
    '<label class="f"><span>Trier par</span><select onchange="stSet(\'S\',this.value)">'+[["proj","Projection pour le reste"],["pts","Points cette saison"],["tot","Total projeté"],["name","Nom"]].map(([k,l])=>'<option value="'+k+'"'+(stS===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div>'+
-   '<details><summary><strong>Pointage</strong> <span class="muted">(modifie pour voir les points selon ta ligue)</span></summary><div class="grid" style="margin-top:10px">'+Object.keys(DEF_SC).map(k=>'<label class="f"><span>'+SCL[k]+'</span><input type="number" step="0.1" value="'+stSc[k]+'" oninput="stSc_(\''+k+'\',this.value)"></label>').join('')+'</div><div class="row" style="margin-top:10px"><button class="btn alt" onclick="stReset()">Rétablir le pointage par défaut</button></div></details></div>'+
+   '<details><summary><strong>Pointage</strong> <span class="muted">(modifie pour voir les points selon ta ligue)</span></summary>'+scGrp(k=>'<label class="f"><span>'+SCL[k]+'</span><input type="number" step="0.05" value="'+stSc[k]+'" oninput="stSc_(\''+k+'\',this.value)"></label>')+'<div class="row" style="margin-top:10px"><button class="btn alt" onclick="stReset()">Rétablir le pointage par défaut</button></div></details></div>'+
    '<div id="stb">'+stBody()+'</div>'+
    '<p class="muted" style="font-size:13px"><span>Les projections estiment les points pour les matchs restants de la saison à partir des résultats de la saison, de la forme récente et de l’historique des saisons passées.</span>'+(d&&!demo?' <span>Mise à jour :</span> '+d+'.':'')+'</p>';
 }

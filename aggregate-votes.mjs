@@ -23,7 +23,7 @@ export const LEVELS = [[300, "Directeur du recrutement"], [100, "Dépisteur d’
 export function rowsFrom(json) {
   return (json.players ?? []).map((p) => ({
     id: String(p.id), p: p.pos === "G" ? "G" : p.pos === "D" ? "D" : "A",
-    ra: p.rest ? p.rest.a : 0, rb: p.rest ? p.rest.b : 0, rc: p.rest ? p.rest.c : 0,
+    ra: p.rest ? p.rest.a : 0, rb: p.rest ? p.rest.b : 0, rc: p.rest ? p.rest.c : 0, rx: p.restExtra || null,
     eg: p.expectedGames, rg: p.remainingTeamGames, ag: ageOf(p.birth), fr: p.rest ? null : p.projectedRest ?? 0,
   }));
 }
