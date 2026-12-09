@@ -3,12 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ligue Fantôme – Fantasy hockey</title>
+<title>Sideline – Fantasy sports</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0A1B33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sideline">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#F3F7FB;--card:#FFFFFF;--ink:#0A1B33;--mut:#5A6B80;--navy:#0A1B33;--navy2:#1F4FB4;--onb:#FFFFFF;--goal:#E0283F;--brass:#E7B24A;--line:#E1E8F0;--rink:#9DBDE8;--accent:var(--goal);--hov:#EDF3FA;--body:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;--disp:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-/* Pour ajouter le football plus tard : <html data-sport="football"> change l'accent et le décor du hero. */
-:root[data-sport="football"]{--accent:#1F7A4D;--navy:#10301F;--navy2:#1B4A31;--rink:#8FD0A8}
+:root{color-scheme:light;--bg:#F3F7FB;--card:#FFFFFF;--ink:#0A1B33;--mut:#5A6B80;--navy:#0A1B33;--navy2:#1F4FB4;--onb:#FFFFFF;--goal:#E0283F;--brass:#E7B24A;--line:#E1E8F0;--rink:#9DBDE8;--accent:var(--brass);--onacc:#0A1B33;--s1:#9DB4D6;--hov:#EDF3FA;--body:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;--disp:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Palette générale (sans sport) : marine et laiton. <html data-sport="hockey"> ou "football" ajoute la couleur du sport. */
+:root[data-sport="hockey"]{--accent:var(--goal);--onacc:#fff;--s1:#2F6FE0}
+:root[data-sport="football"]{--accent:#FFC629;--onacc:#0C2418;--s1:#2FB36B;--navy:#0C2418;--navy2:#1B4A31;--rink:#8FD0A8}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#07111F;--card:#0E1D33;--ink:#E8EFF8;--mut:#93A8C0;--navy:#091B33;--navy2:#7CA6EE;--onb:#07111F;--line:#1F3350;--hov:#132845;--rink:#6FA0D2}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -22,7 +33,8 @@ header{background:var(--navy);color:#fff;border-bottom:3px solid var(--accent)}
 .bar-in{max-width:1000px;margin:0 auto;padding:14px 16px 0;display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand end" "nav nav";align-items:center;gap:4px 14px}
 .brand{grid-area:brand;margin:0;font:900 30px/1 var(--disp);letter-spacing:.3px}
 .brand a{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
-.brand svg{flex:none}
+.brand svg{flex:none}.lg1{fill:var(--s1)}.lg2{fill:var(--brass)}.lg3{fill:#fff}
+.bt{display:block}.bt small{display:block;font:500 11px/1.2 var(--body);letter-spacing:.2px;opacity:.75;margin-top:3px}
 .menu{display:contents}
 .bar-end{grid-area:end;display:flex;align-items:center;gap:10px}
 .gnav{grid-area:nav;display:flex;flex-wrap:wrap;gap:2px;margin:0 -10px}
@@ -47,7 +59,7 @@ header{background:var(--navy);color:#fff;border-bottom:3px solid var(--accent)}
 .ltabs button:hover{background:var(--hov)}
 .ltabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ltabs svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bdg{font-style:normal;font-size:12px;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center}
+.bdg{font-style:normal;font-size:12px;font-weight:700;background:var(--accent);color:var(--onacc);border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center}
 
 /* ----- Titres et contenu ----- */
 h2{font:800 34px/1.05 var(--disp);letter-spacing:.2px;margin:4px 0 14px}
@@ -68,7 +80,7 @@ tbody tr:hover td,table tr:hover td{background:var(--hov)}
 .link{width:100%;font-size:14px}
 .tag{display:inline-block;font-size:13px;font-weight:600;border-radius:8px;padding:1px 9px;margin:3px 5px 3px 0;color:var(--mut);background:var(--hov)}
 .tag b{color:var(--ink)}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 22px;font:600 15px var(--body);cursor:pointer;text-decoration:none;display:inline-block;transition:filter .15s}
+.btn{background:var(--accent);color:var(--onacc);border:0;border-radius:999px;padding:10px 22px;font:600 15px var(--body);cursor:pointer;text-decoration:none;display:inline-block;transition:filter .15s}
 .btn:hover{filter:brightness(1.08)}
 .btn.alt{background:none;color:var(--navy2);border:1.5px solid var(--navy2)}
 .btn:disabled{background:var(--line);color:var(--mut);cursor:not-allowed;filter:none}
@@ -125,7 +137,7 @@ table.rk{table-layout:fixed}
 /* ----- Repêchage ----- */
 .pick{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:18px;border-left:8px solid var(--brass);padding:18px 20px;margin-bottom:14px}
 .pick strong{font:900 34px/1.05 var(--disp);letter-spacing:.3px}
-.pick.me{background:var(--accent);border-left-color:#fff}
+.pick.me{color:var(--onacc);background:var(--accent);border-left-color:#fff}
 .pick.me strong::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#fff;margin-right:10px;vertical-align:2px}
 @media(prefers-reduced-motion:no-preference){.pick.me strong::before{animation:onair 1.4s ease-in-out infinite}}
 @keyframes onair{50%{opacity:.25}}
@@ -176,12 +188,19 @@ footer a{color:var(--mut)}
   body.has-ltabs #toast{bottom:86px}
   h2{font-size:30px}
 }
+.cpt{width:100%;border-collapse:collapse}.cpt td{padding:6px 8px;border-top:1px solid var(--line,#e3e8ef)}
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;max-width:460px;margin:0 auto;background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+body.has-ltabs .inst{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.inst img{width:44px;height:44px;border-radius:10px;flex:none}
+.inst div{flex:1;font-size:14px;line-height:1.3}.inst b{display:block;font-size:15px}
+.inst .btn{white-space:nowrap}.inst .x{background:none;border:0;color:#fff;opacity:.7;font-size:22px;cursor:pointer;padding:0 4px}
+@media(display-mode:standalone){.inst{display:none}}
 </style>
 </head>
 <body>
 <header id="hd">
   <div class="bar-in">
-    <h1 class="brand"><a href="#/" aria-label="Ligue Fantôme, accueil"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#fff" stroke-width="2.5"/><line x1="3" y1="17" x2="31" y2="17" stroke="var(--accent)" stroke-width="4"/><circle cx="17" cy="17" r="3.5" fill="#fff"/></svg>Ligue Fantôme</a></h1>
+    <h1 class="brand"><a href="#/" aria-label="Sideline, accueil"><svg class="lgm" width="44" height="44" viewBox="60 60 400 400" aria-hidden="true"><g transform="skewX(-14) translate(60 0)"><rect class="lg1" x="104" y="76" width="96" height="360" rx="16"/><rect class="lg2" x="226" y="76" width="44" height="360" rx="12"/><rect class="lg3" x="296" y="76" width="128" height="360" rx="16"/></g></svg><span class="bt">Sideline<small id="bsub">Fantasy sports</small></span></a></h1>
     <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu" onclick="toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="menu" id="menu">
       <nav id="gnav" class="gnav" aria-label="Navigation du site"></nav>
@@ -205,7 +224,7 @@ W.LANG=lang;
 
 /* Le code du site est écrit en français. Ce dictionnaire donne l'anglais (langue par défaut). */
 var D={
-"Ligue Fantôme, accueil":"Ligue Fantôme, home","Langue":"Language","Navigation du site":"Site navigation","Sections de la ligue":"League sections","Chargement…":"Loading…","Chargement de la ligue…":"Loading league…","bientôt":"soon",
+"Sideline, accueil":"Sideline, home","Langue":"Language","Navigation du site":"Site navigation","Sections de la ligue":"League sections","Chargement…":"Loading…","Chargement de la ligue…":"Loading league…","bientôt":"soon",
 "Se connecter":"Sign in","Se déconnecter":"Sign out","Connexion":"Sign in","Connecte-toi pour continuer.":"Sign in to continue.",
 "Connecte-toi pour créer une ligue ou rejoindre celle d’un ami.":"Sign in to create a league or join a friend’s.",
 "Continuer avec Google":"Continue with Google","Continuer avec Facebook":"Continue with Facebook","Ou avec un courriel":"Or use an email",
@@ -232,7 +251,7 @@ var D={
 "Pour un pool par boîtes : nombre de boîtes par poste.":"For a box pool: number of boxes per position.",
 "Attaquants":"Forwards","Défenseurs":"Defensemen","Gardiens":"Goalies","Attaquant":"Forward","Défenseur":"Defenseman","Gardien":"Goalie","A":"F","DÉM":"DEMO",
 "Pointage":"Scoring","Créer la ligue":"Create league","Annuler":"Cancel","Tu pourras inviter tes amis avec un lien une fois la ligue créée.":"You can invite your friends with a link once the league is created.",
-"Par but":"Per goal","Par passe":"Per assist","Par tir au but":"Per shot on goal","Par victoire (gardien)":"Per win (goalie)","Par arrêt":"Per save","Par but alloué":"Per goal against","Par point en avantage numérique":"Per power-play point","Par point en infériorité numérique":"Per short-handed point","Par but gagnant":"Per game-winning goal","Par point de +/-":"Per +/- point","Par minute de pénalité":"Per penalty minute","Par mise en échec":"Per hit","Par tir bloqué":"Per blocked shot","Par récupération de rondelle":"Per takeaway","Par perte de rondelle":"Per giveaway","Bonus de blanchissage (en plus de la victoire)":"Shutout bonus (on top of the win)","Par défaite (gardien)":"Per loss (goalie)","Par défaite en prolongation ou en tirs de barrage (gardien)":"Per overtime or shootout loss (goalie)","Patineurs":"Skaters","Gardiens":"Goalies",
+"Par but":"Per goal","Par passe":"Per assist","Par tir au but":"Per shot on goal","Par victoire (gardien)":"Per win (goalie)","Par arrêt":"Per save","Par but alloué":"Per goal against","Installer Sideline":"Install Sideline","Ajoute l’application à ton écran d’accueil.":"Add the app to your home screen.","Touche Partager, puis « Sur l’écran d’accueil ».":"Tap Share, then “Add to Home Screen”.","Installer":"Install","Masse salariale":"Salary cap","Ligue avec masse salariale":"Salary cap league","Plafond":"Cap","Plafond par équipe (M$)":"Cap per team ($M)","Salaire":"Salary","salaires":"salaries","de marge":"of room","Saison des salaires":"Salary season","Activer le plafond salarial":"Turn on the salary cap","Le plafond se modifie seulement avant le début du repêchage.":"The cap can only be changed before the draft starts.","Activée.":"On.","Désactivée.":"Off.","Contrat (cap hit)":"Contract (cap hit)","Chaque équipe doit rester sous un plafond salarial (cap hit des joueurs de la LNH), comme une vraie équipe. Le repêchage refuse les choix qui feraient dépasser le plafond.":"Each team must stay under a salary cap (NHL player cap hits), like a real team. The draft refuses picks that would put a team over the cap.","Les salaires sont introuvables : tous les joueurs comptent pour le minimum.":"Salaries could not be found: every player counts at the minimum.","plafond salarial dépassé (il faut garder assez de marge pour compléter l’alignement)":"salary cap exceeded (you must keep enough room to fill your lineup)","plafond salarial dépassé":"salary cap exceeded","le fichier des salaires est introuvable":"the salaries file could not be found","le fichier des salaires (salaries.json) est introuvable":"the salaries file (salaries.json) could not be found","l’échange ferait dépasser le plafond salarial à une des deux équipes":"the trade would put one of the two teams over the salary cap","Entre un plafond valide.":"Enter a valid cap.","Par point en avantage numérique":"Per power-play point","Par point en infériorité numérique":"Per short-handed point","Par but gagnant":"Per game-winning goal","Par point de +/-":"Per +/- point","Par minute de pénalité":"Per penalty minute","Par mise en échec":"Per hit","Par tir bloqué":"Per blocked shot","Par récupération de rondelle":"Per takeaway","Par perte de rondelle":"Per giveaway","Bonus de blanchissage (en plus de la victoire)":"Shutout bonus (on top of the win)","Par défaite (gardien)":"Per loss (goalie)","Par défaite en prolongation ou en tirs de barrage (gardien)":"Per overtime or shootout loss (goalie)","Patineurs":"Skaters","Gardiens":"Goalies",
 "Poste":"Position","Tous":"All",
 "Le repêchage de cette ligue a déjà commencé, il n’est plus possible de la rejoindre.":"This league’s draft has already started, so it can no longer be joined.","Rejoindre la ligue":"Join the league",
 "Classement":"Standings","(toi)":"(you)","Aucun choix pour le moment.":"No picks yet.","Aucun joueur.":"No players.",
@@ -386,6 +405,31 @@ new MutationObserver(function(ms){
 }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<script>
+/* Application installable (PWA) : service worker et bannière « Installer ». */
+(function(){
+  var K="lf-install-hide",dp=null;
+  function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+  function set(){try{localStorage.setItem(K,String(Date.now()))}catch(e){}}
+  function standalone(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
+  function hidden(){var t=+get();return t&&Date.now()-t<14*864e5}
+  function show(ios){
+    if(document.getElementById("inst")||standalone()||hidden())return;
+    var d=document.createElement("div");d.id="inst";d.className="inst";d.setAttribute("role","region");
+    d.innerHTML='<img src="icon-192.png" alt=""><div><b><span>Installer Sideline</span></b><span>'+(ios?'Touche Partager, puis « Sur l’écran d’accueil ».':'Ajoute l’application à ton écran d’accueil.')+'</span></div>'+(ios?'':'<button class="btn" id="instgo"><span>Installer</span></button>')+'<button class="x" id="instx" aria-label="Fermer">×</button>';
+    document.body.appendChild(d);
+    document.getElementById("instx").onclick=function(){set();d.remove()};
+    var g=document.getElementById("instgo");
+    if(g)g.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.finally(function(){dp=null;d.remove();set()})};
+  }
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;setTimeout(function(){show(false)},4000)});
+  window.addEventListener("appinstalled",function(){var d=document.getElementById("inst");if(d)d.remove();set()});
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  if(ios&&!standalone())setTimeout(function(){show(true)},6000);
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))
+    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+})();
+</script>
 <script type="module">
 const firebaseConfig = {
   apiKey: "AIzaSyC_TqKD8RtIcMKucWCPS0A-ZAHpdBaKMLo",
@@ -452,6 +496,29 @@ const FMT={standard:"Classique : repêchage en serpentin",dynasty:"Dynastie : ke
 const FSHORT={standard:"Classique",dynasty:"Dynastie",boites:"Pool par boîtes"};
 const FD={standard:"Chaque équipe repêche à tour de rôle, en serpentin.",dynasty:"Chaque équipe garde des joueurs (keepers) d’une saison à l’autre. Le repêchage ne sert qu’à compléter les alignements avec les joueurs non gardés.",boites:"Les joueurs sont répartis en boîtes. Chaque participant choisit un joueur par boîte, sans repêchage : plusieurs participants peuvent choisir le même joueur. Idéal pour un pool d’entreprise."};
 // Simulation du serpentin : saute les équipes dont l'alignement est complet (keepers inclus).
+// ---------- Masse salariale (plafond) ----------
+let SAL=null; // salaries.json : { caps:{saison:plafond}, min, players:{id:{saison:cap hit}} }
+const curSeason=()=>{const d=new Date(),y=d.getFullYear();return d.getMonth()>=8?y:y-1};
+const capOn=c=>!!(c&&c.capOn&&c.capLimit>0);
+const capSeasonOf=c=>(c&&c.capSeason)||curSeason();
+const capMin=()=>(SAL&&SAL.min)||775000;
+const hitOf=(id,c)=>{const m=SAL&&SAL.players&&SAL.players[id],v=m&&m[capSeasonOf(c)];return v>0?v:capMin()};
+const fM=v=>"$"+(Math.round(v/1e4)/100).toFixed(2)+"M";
+const seasonLbl=y=>y+"-"+String(+y+1).slice(2);
+// Total des cap hits d'une équipe selon les données de la ligue (keepers + choix), sans les échanges : sert au repêchage.
+function capUsed(c,uid){const S=sim(c);let t=0;((c.keepers||{})[uid]||[]).forEach(id=>t+=hitOf(id,c));(c.picks||[]).forEach((id,i)=>{if(S.owners[i]===uid)t+=hitOf(id,c)});return t}
+// Total actuel d'une équipe (échanges inclus)
+const capNow=uid=>rosterOf(uid).reduce((t,p)=>t+hitOf(p.id,L),0);
+// Un choix est refusé s'il dépasse le plafond, ou s'il empêche de compléter l'alignement avec des joueurs au salaire minimum.
+function capDraftBlocked(c,used,slotsLeftAfter,id){return capOn(c)&&used+hitOf(id,c)+Math.max(0,slotsLeftAfter)*capMin()>c.capLimit}
+// Un échange est refusé s'il fait dépasser le plafond à une équipe (sauf s'il réduit sa masse salariale).
+function capTradeErr(give,ask,from,to){
+  if(!capOn(L))return"";
+  const sum=a=>a.reduce((t,id)=>t+hitOf(id,L),0),g=sum(give),k=sum(ask);
+  const nf=capNow(from)-g+k,nt=capNow(to)-k+g;
+  if((nf>L.capLimit&&nf>capNow(from))||(nt>L.capLimit&&nt>capNow(to)))return"l’échange ferait dépasser le plafond salarial à une des deux équipes";
+  return"";
+}
 function sim(c){
   const order=c.order||[],m=order.length,need={},kp=c.keepers||{};
   order.forEach(u=>{need[u]={...capsOf(c)};(kp[u]||[]).forEach(id=>{const p=PM[id];if(p&&need[u][p.p]>0)need[u][p.p]--})});
@@ -508,7 +575,7 @@ const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
 
 window.createLeague=()=>{
   // On lit le formulaire AVANT guard(), car guard() redessine la page et efface les champs.
-  const v={name:$("ln").value.trim(),fmt:$("lf").value,max:num("lm",8),A:num("cA",6),D:num("cD",4),G:num("cG",2),team:$("lt").value.trim(),km:num("lk",6),bs:num("lb",5),sc:{}};
+  const v={name:$("ln").value.trim(),fmt:$("lf").value,max:num("lm",8),A:num("cA",6),D:num("cD",4),G:num("cG",2),team:$("lt").value.trim(),km:num("lk",6),bs:num("lb",5),capOn:$("lc").checked&&$("lf").value!=="boites",capL:num("lcl",104),capS:parseInt($("lcs").value)||curSeason(),sc:{}};
   Object.keys(DEF_SC).forEach(k=>v.sc[k]=num("s"+k,DEF_SC[k]));
   guard(async()=>{
     if(!v.name)throw new Error("donne un nom à la ligue");
@@ -517,7 +584,7 @@ window.createLeague=()=>{
     const caps={A:Math.max(0,Math.round(v.A)),D:Math.max(0,Math.round(v.D)),G:Math.max(0,Math.round(v.G))};
     const r=rounds({caps});if(r<1)throw new Error("il faut au moins un joueur par équipe");
     const team=v.team||(user.displayName||tr("Mon équipe"));
-    const ref=await addDoc(collection(db,"leagues"),{name:v.name,format:v.fmt,ownerUid:user.uid,ownerName:user.displayName||user.email||"",max,caps,sc:v.sc,status:"open",order:[],picks:[],
+    const ref=await addDoc(collection(db,"leagues"),{name:v.name,format:v.fmt,ownerUid:user.uid,ownerName:user.displayName||user.email||"",max,caps,sc:v.sc,capOn:v.capOn,capLimit:Math.round(Math.max(1,v.capL)*1e6),capSeason:v.capS,status:"open",order:[],picks:[],
       keepers:{},keepersMax:Math.max(0,Math.min(r,Math.round(v.km))),entries:{},boxes:[],boxSize:Math.max(2,Math.min(12,Math.round(v.bs))),
       members:{[user.uid]:{team,by:user.displayName||user.email||""}},memberUids:[user.uid],createdAt:Date.now()});
     location.hash="#/l/"+ref.id;
@@ -527,6 +594,7 @@ window.createLeague=()=>{
 window.join=()=>{const t=$("jt").value.trim();guard(()=>updateDoc(lref,{["members."+user.uid]:{team:t||user.displayName||tr("Mon équipe"),by:user.displayName||user.email||""},memberUids:arrayUnion(user.uid)}),"Impossible de rejoindre")};
 window.startDraft=()=>guard(()=>runTransaction(db,async tx=>{
   const c=(await tx.get(lref)).data();if(c.memberUids.length<2)throw new Error("il faut au moins 2 équipes");
+  if(capOn(c)&&!SAL)throw new Error("le fichier des salaires (salaries.json) est introuvable");
   let o=(c.customOrder||[]).filter(u=>c.memberUids.includes(u));
   if(o.length){o=[...o,...c.memberUids.filter(u=>!o.includes(u))]}
   else{o=[...c.memberUids];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}}
@@ -541,6 +609,11 @@ window.draft=id=>guard(()=>runTransaction(db,async tx=>{
   if(S.cur!==user.uid&&c.ownerUid!==user.uid)throw new Error("ce n’est pas ton tour");
   const p=PM[id];if(!p)throw new Error("joueur inconnu");
   if(S.need[S.cur][p.p]<=0)throw new Error("poste complet");
+  if(capOn(c)){
+    if(!SAL)throw new Error("le fichier des salaires est introuvable");
+    const left=Object.values(S.need[S.cur]).reduce((a,v)=>a+Math.max(0,v),0)-1;
+    if(capDraftBlocked(c,capUsed(c,S.cur),left,id))throw new Error("plafond salarial dépassé (il faut garder assez de marge pour compléter l’alignement)");
+  }
   tx.update(lref,{picks:[...c.picks,id]});
 }),"Choix impossible");
 
@@ -552,6 +625,11 @@ window.keep=(id,on)=>guard(()=>runTransaction(db,async tx=>{
     if(mine.length>=c.keepersMax)throw new Error("maximum de keepers atteint");
     const p=PM[id];if(!p)throw new Error("joueur inconnu");
     if(mine.filter(x=>PM[x]&&PM[x].p===p.p).length>=capsOf(c)[p.p])throw new Error("poste complet");
+    if(capOn(c)){
+      if(!SAL)throw new Error("le fichier des salaires est introuvable");
+      const used=mine.reduce((t,x)=>t+hitOf(x,c),0);
+      if(capDraftBlocked(c,used,rounds(c)-mine.length-1,id))throw new Error("plafond salarial dépassé");
+    }
     mine.push(id);
   }else{const i=mine.indexOf(id);if(i>=0)mine.splice(i,1)}
   tx.update(lref,{["keepers."+t]:mine});
@@ -575,7 +653,9 @@ window.generateBoxes=()=>guard(async()=>{
 },"Création des boîtes impossible");
 window.regenBoxes=()=>{if(confirm("Recréer les boîtes ? Les choix déjà faits par les participants seront effacés."))generateBoxes()};
 window.setLock=b=>guard(()=>updateDoc(lref,{status:b?"locked":"open"}),"Échec");
-window.fmtChange=v=>{$("o-dynasty").style.display=v==="dynasty"?"":"none";$("o-boites").style.display=v==="boites"?"":"none";$("fd").textContent=FD[v]};
+window.capChange=()=>{$("o-capf").style.display=$("lc").checked?"":"none"};
+window.capSeasonChange=v=>{if(SAL&&SAL.caps&&SAL.caps[v])$("lcl").value=SAL.caps[v]/1e6};
+window.fmtChange=v=>{$("o-cap").style.display=v==="boites"?"none":"";$("o-dynasty").style.display=v==="dynasty"?"":"none";$("o-boites").style.display=v==="boites"?"":"none";$("fd").textContent=FD[v]};
 
 window.undo=()=>guard(()=>runTransaction(db,async tx=>{const c=(await tx.get(lref)).data();tx.update(lref,{picks:c.picks.slice(0,-1)})}),"Annulation impossible");
 window.resetLeague=()=>{if(confirm("Effacer le repêchage et rouvrir la ligue aux nouvelles équipes ?"))guard(()=>updateDoc(lref,{picks:[],order:[],status:"open",epoch:(L.epoch||0)+1}),"Échec")};
@@ -583,6 +663,8 @@ window.delLeague=()=>{if(confirm("Supprimer définitivement cette ligue ?"))guar
 window.setF=(path,v)=>updateDoc(lref,{[path]:v}).catch(e=>toast("Non enregistré ("+(e.code||e.message)+")"));
 window.setN=(path,el)=>{const v=parseFloat(el.value);if(!isNaN(v))setF(path,v)};
 window.setMax=el=>{const v=Math.round(parseFloat(el.value));const lim=fmtOf()==="boites"?200:12;if(v>=Math.max(2,L.memberUids.length)&&v<=lim)setF("max",v);else toast("Le maximum doit être entre "+Math.max(2,L.memberUids.length)+" et "+lim+".")};
+window.setCapOn=b=>{if(b)updateDoc(lref,{capOn:true,capLimit:L.capLimit>0?L.capLimit:Math.round(((SAL&&SAL.caps&&SAL.caps[curSeason()])||104e6)),capSeason:capSeasonOf(L)}).catch(e=>toast("Non enregistré ("+(e.code||e.message)+")"));else setF("capOn",false)};
+window.setCapLim=el=>{const v=parseFloat(el.value);if(v>0)setF("capLimit",Math.round(v*1e6));else toast("Entre un plafond valide.")};
 window.setCap=(k,el)=>{const v=Math.round(parseFloat(el.value));if(v>=0&&v<=12)setF("caps",{...capsOf(L),[k]:v})};
 window.copyLink=()=>navigator.clipboard.writeText(link()).then(()=>toast("Lien copié."),()=>{$("lk").select();toast("Copie le lien sélectionné.")});
 window.moveTeam=(i,d)=>{const o=effOrder(),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];setF("customOrder",o)};
@@ -605,6 +687,7 @@ function vNew(){
   const f=(id,l,v,st)=>'<label class="f">'+l+'<input id="'+id+'" type="number" step="'+(st||1)+'" value="'+v+'"></label>';
   return'<h2>Nouvelle ligue</h2><div class="card"><strong>Format de la ligue</strong><div style="margin-top:10px"><select id="lf" onchange="fmtChange(this.value)"><option value="standard">'+FMT.standard+'</option><option value="dynasty">'+FMT.dynasty+'</option><option value="boites">'+FMT.boites+'</option></select></div><p class="muted" id="fd">'+FD.standard+'</p>'+
    '<div class="grid" id="o-dynasty" style="display:none">'+f("lk","Keepers max par équipe",6)+'</div><div class="grid" id="o-boites" style="display:none">'+f("lb","Joueurs par boîte (2 à 12)",5)+'</div></div>'+
+   '<div class="card" id="o-cap"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="lc" onchange="capChange()"> <strong>Ligue avec masse salariale</strong></label><p class="muted">Chaque équipe doit rester sous un plafond salarial (cap hit des joueurs de la LNH), comme une vraie équipe. Le repêchage refuse les choix qui feraient dépasser le plafond.</p><div class="grid" id="o-capf" style="display:none">'+f("lcl","Plafond par équipe (M$)",SAL&&SAL.caps&&SAL.caps[curSeason()]?SAL.caps[curSeason()]/1e6:104,0.1)+'<label class="f">Saison des salaires<select id="lcs" onchange="capSeasonChange(this.value)">'+[0,1,2,3].map(i=>'<option value="'+(curSeason()+i)+'">'+seasonLbl(curSeason()+i)+'</option>').join('')+'</select></label></div></div>'+
    '<div class="card"><strong>Réglages de base</strong><div class="grid" style="margin-top:10px"><label class="f">Nom de la ligue<input id="ln" maxlength="40"></label><label class="f">Ton nom d’équipe<input id="lt" maxlength="24" value="'+esc(user.displayName||"")+'"></label>'+f("lm","Nombre d’équipes (2 à 12, jusqu’à 200 pour un pool)",8)+'</div></div>'+
    '<div class="card"><strong>Joueurs par équipe</strong><p class="muted">Pour un pool par boîtes : nombre de boîtes par poste.</p><div class="grid" style="margin-top:10px">'+f("cA","Attaquants",6)+f("cD","Défenseurs",4)+f("cG","Gardiens",2)+'</div></div>'+
    '<div class="card"><strong>Pointage</strong>'+scGrp(k=>f("s"+k,SCL[k],DEF_SC[k],0.05))+'</div>'+
@@ -657,10 +740,17 @@ function vRepechage(){
    '<div class="pick'+(cur===user.uid?' me':'')+'"><div>Choix '+(n+1)+' sur '+tot+(F==="standard"?' · ronde '+(Math.floor(n/L.order.length)+1):'')+'<br><strong>'+(cur===user.uid?'C’est ton tour !':teamName(cur)+' est au choix')+'</strong></div>'+(isOwner()?'<button class="btn alt" style="color:#fff;border-color:#fff" onclick="undo()" '+(n&&!busy?'':'disabled')+'>Annuler le dernier choix</button>':'')+'</div>');
   h+='<div class="row"><label class="f">Poste <select onchange="setFlt(this.value)"><option value="ALL">Tous</option>'+Object.keys(POS).map(k=>'<option value="'+k+'"'+(flt===k?' selected':'')+'>'+POS[k]+'</option>').join('')+'</select></label><span class="muted">Par équipe : '+Object.keys(POS).map(k=>capsOf(L)[k]+' '+POS[k].toLowerCase()+(capsOf(L)[k]>1?'s':'')).join(', ')+(F==="dynasty"?' (keepers inclus)':'')+'</span></div>';
   const list=P.filter(p=>o[p.id]===undefined&&(flt==="ALL"||p.p===flt)).sort((a,b)=>proj(b)-proj(a));
-  return h+'<div class="card scroll"><table><tr><th>Joueur</th><th>Poste</th><th class="n">Points</th><th class="n">Projetés</th><th></th></tr>'+
-   list.map(p=>{const full=!done&&S.need[cur][p.p]<=0;return'<tr><td>'+esc(p.n)+' <span class="muted">'+esc(p.t)+'</span></td><td>'+POS[p.p]+'</td><td class="n">'+fmt(pts(p))+'</td><td class="n">'+fmt(proj(p))+'</td><td class="n"><button class="btn" '+(!myTurn||full||busy?'disabled':'')+' onclick="draft(\''+esc(p.id)+'\')">'+(full?'Poste complet':'Repêcher')+'</button></td></tr>'}).join('')+'</table></div>';
+  const CO=capOn(L),cUsed=CO&&!done?capUsed(L,cur):0,cLeft=CO&&!done?Object.values(S.need[cur]).reduce((a,v)=>a+Math.max(0,v),0)-1:0;
+  if(CO)h+=vCapCard();
+  return h+'<div class="card scroll"><table><tr><th>Joueur</th><th>Poste</th><th class="n">Points</th><th class="n">Projetés</th>'+(CO?'<th class="n">Salaire</th>':'')+'<th></th></tr>'+
+   list.map(p=>{const capB=CO&&!done&&capDraftBlocked(L,cUsed,cLeft,p.id),full=!done&&S.need[cur][p.p]<=0;return'<tr><td>'+esc(p.n)+' <span class="muted">'+esc(p.t)+'</span></td><td>'+POS[p.p]+'</td><td class="n">'+fmt(pts(p))+'</td><td class="n">'+fmt(proj(p))+'</td>'+(CO?'<td class="n">'+fM(hitOf(p.id,L))+'</td>':'')+'<td class="n"><button class="btn" '+(!myTurn||full||capB||busy?'disabled':'')+' onclick="draft(\''+esc(p.id)+'\')">'+(full?'Poste complet':capB?'Plafond':'Repêcher')+'</button></td></tr>'}).join('')+'</table></div>';
 }
 
+function vCapCard(){
+  const lim=L.capLimit,rows=L.memberUids.map(u=>({u,t:capNow(u)})).sort((a,b)=>b.t-a.t);
+  return'<div class="card"><strong>Masse salariale</strong> <span class="muted">· <span>Plafond</span> '+fM(lim)+' · <span>salaires</span> '+seasonLbl(capSeasonOf(L))+'</span>'+(SAL?'':'<p class="muted"><span>Les salaires sont introuvables : tous les joueurs comptent pour le minimum.</span></p>')+
+   '<table class="cpt" style="margin-top:8px"><tbody>'+rows.map(r=>'<tr><td>'+teamName(r.u)+'</td><td class="n">'+fM(r.t)+'</td><td class="n muted">'+fM(lim-r.t)+' <span>de marge</span></td></tr>').join('')+'</tbody></table></div>';
+}
 function vKeepers(){
   const open=L.status==="open",tgt=kTarget(),kp=L.keepers||{},mineK=kp[tgt]||[],taken={};
   Object.entries(kp).forEach(([u,a])=>a.forEach(id=>taken[id]=u));
@@ -695,6 +785,7 @@ function vReglages(){
   h+='<div class="card"><strong>Inviter des amis</strong><p class="muted">Envoie ce lien : en l’ouvrant et en se connectant, ils peuvent rejoindre la ligue'+(open?'':' (fermée)')+'.</p><div class="row"><input id="lk" class="link" readonly value="'+esc(link())+'" onfocus="this.select()"><button class="btn" onclick="copyLink()">Copier le lien</button></div></div>';
   h+='<div class="card"><strong>'+(F==="boites"?'Participants':'Équipes')+' ('+L.memberUids.length+' / '+L.max+')</strong><ul>'+L.memberUids.map(u=>'<li>'+teamName(u)+' <span class="muted">· '+esc(L.members[u].by)+(u===L.ownerUid?' · commissaire':'')+'</span></li>').join('')+'</ul></div>';
   h+='<div class="card"><strong>Pointage</strong>'+(own?'':'<p class="muted">Seul le commissaire peut le modifier.</p>')+scGrp(x=>nf("sc."+x,SCL[x],k[x],0.05,dis))+'</div>';
+  if(F!=="boites")h+='<div class="card"><strong>Masse salariale</strong>'+(own&&open?'<div class="row" style="margin-top:8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" '+(capOn(L)?'checked ':'')+'onchange="setCapOn(this.checked)"> <span>Activer le plafond salarial</span></label></div>':'<p class="muted">'+(capOn(L)?'Activée.':'Désactivée.')+'</p>')+(capOn(L)?'<div class="grid" style="margin-top:10px"><label class="f">Plafond par équipe (M$)<input type="number" step="0.1" value="'+L.capLimit/1e6+'"'+(own&&open?'':' disabled')+' onchange="setCapLim(this)"></label><label class="f">Saison des salaires<select'+(own&&open?'':' disabled')+' onchange="setF(\'capSeason\',parseInt(this.value))">'+[0,1,2,3].map(i=>'<option value="'+(curSeason()+i)+'"'+(capSeasonOf(L)===curSeason()+i?' selected':'')+'>'+seasonLbl(curSeason()+i)+'</option>').join('')+'</select></label></div><p class="muted">Le plafond se modifie seulement avant le début du repêchage.</p>':'')+'</div>';
   h+='<div class="card"><strong>Ligue</strong><div class="grid" style="margin-top:10px"><label class="f">Nom<input value="'+esc(L.name)+'" maxlength="40"'+dis+' onchange="setF(\'name\',this.value.trim()||tr(\'Ma ligue\'))"></label>'+
     '<label class="f">'+(F==="boites"?'Participants max':'Équipes max')+'<input type="number" value="'+L.max+'"'+(own&&open?'':' disabled')+' onchange="setMax(this)"></label>'+
     Object.keys(POS).map(c=>'<label class="f">'+(F==="boites"?'Boîtes de '+POS[c].toLowerCase()+'s':POS[c]+'s par équipe')+'<input type="number" value="'+capsOf(L)[c]+'"'+lockCaps+' onchange="setCap(\''+c+'\',this)"></label>').join('')+
@@ -740,7 +831,7 @@ function vConf(){
 window.sendMail=p=>{
   const m=$("mm").value.trim();if(!m)return toast("Écris ton message.");
   const body=m+"\n\n— "+($("mn").value.trim()||tr("anonyme"))+(p?"\n\n"+tr("Informations techniques :")+"\n"+tr("Page : ")+location.href+"\n"+tr("Navigateur : ")+navigator.userAgent+"\n"+tr("Connecté : ")+(user?(user.email||user.displayName):tr("non")):"");
-  location.href=mail($("ms").value.trim()||"Ligue Fantôme")+"&body="+encodeURIComponent(body);
+  location.href=mail($("ms").value.trim()||"Sideline")+"&body="+encodeURIComponent(body);
 };
 
 /* ---------- Échanges ---------- */
@@ -761,6 +852,7 @@ window.tPropose=()=>guard(async()=>{
   if(tGive.size>6||tAsk.size>6)throw new Error("6 joueurs maximum de chaque côté");
   const o=ownerMap();
   if([...tGive].some(id=>o[id]!==user.uid)||[...tAsk].some(id=>o[id]!==tp))throw new Error("un joueur a changé d’équipe");
+  {const e=capTradeErr([...tGive],[...tAsk],user.uid,tp);if(e)throw new Error(e)}
   await addDoc(collection(db,"leagues",L.id,"trades"),{from:user.uid,to:tp,give:[...tGive],ask:[...tAsk],status:"pending",epoch:L.epoch||0,at:Date.now()});
   tp="";tGive.clear();tAsk.clear();toast(tr("Échange proposé."));
 },"Proposition impossible");
@@ -770,6 +862,7 @@ window.tAct=(id,a)=>guard(async()=>{
   const up={resolvedAt:Date.now()};
   if(a==="accept"||a==="approve"){
     if(!valid)throw new Error("un joueur a changé d’équipe");
+    {const e=capTradeErr(t.give,t.ask,t.from,t.to);if(e)throw new Error(e)}
     if(a==="accept"&&L.tradeApproval)up.status="review";else{up.status="done";up.doneAt=Date.now()}
   }else up.status={decline:"declined",cancel:"cancelled",reject:"rejected"}[a];
   await updateDoc(doc(db,"leagues",L.id,"trades",id),up);
@@ -787,7 +880,7 @@ function tCard(t,withBtn){
 function tRoster(uid,side,set){
   const ro=rosterOf(uid).sort((a,b)=>"ADG".indexOf(a.p)-"ADG".indexOf(b.p)||pts(b)-pts(a));
   if(!ro.length)return'<span class="muted">Aucun joueur.</span>';
-  return ro.map(p=>'<label class="tag" style="cursor:pointer;display:block"><input type="checkbox"'+(set.has(p.id)?' checked':'')+' onchange="tTog(\''+side+'\',\''+p.id+'\')"> '+p.p+' <b>'+esc(p.n)+'</b> '+fmt(pts(p))+'</label>').join('');
+  return ro.map(p=>'<label class="tag" style="cursor:pointer;display:block"><input type="checkbox"'+(set.has(p.id)?' checked':'')+' onchange="tTog(\''+side+'\',\''+p.id+'\')"> '+p.p+' <b>'+esc(p.n)+'</b> '+fmt(pts(p))+(capOn(L)?' <span class="muted">'+fM(hitOf(p.id,L))+'</span>':'')+'</label>').join('');
 }
 function vEchanges(){
   let h='<h2>Échanges</h2>';
@@ -986,6 +1079,7 @@ window.pmOpen=async id=>{
   }catch(e){
     h='<p class="muted"><span>Les saisons passées ne sont pas disponibles pour le moment.</span></p>';
   }
+  {const sl=SAL&&SAL.players&&SAL.players[p.id];if(sl){const ys=Object.keys(sl).sort();if(ys.length)h+='<h4 style="margin:16px 0 6px">Contrat (cap hit)</h4><p class="muted" style="margin:0">'+ys.map(y=>seasonLbl(y)+' <b>'+fM(sl[y])+'</b>').join(' · ')+'</p>'}}
   const m=$("pmc");if(m){m.innerHTML=h;if(typeof applyLang==="function")try{applyLang(m)}catch(e){}}
 };
 document.addEventListener("keydown",e=>{if(e.key==="Escape")pmClose()});
@@ -1086,6 +1180,8 @@ function render(){
 
 window.__rerender=()=>render();
 function route(){
+  // Palette : générale partout, couleurs du hockey dans les pages de hockey (ligues, statistiques, calculateur, valeurs)
+  {const sp=/^#\/(l\/|new|stats|calculateur|valeurs)/.test(location.hash)?"hockey":"";document.documentElement.dataset.sport=sp;const bs=$("bsub");if(bs)bs.textContent=sp==="hockey"?"Fantasy hockey":"Fantasy sports"}
   const hd=$("hd");if(hd){hd.classList.remove("open");$("burger").setAttribute("aria-expanded","false")}
   if(unL){unL();unL=null}
   if(unT){unT();unT=null}
@@ -1100,6 +1196,7 @@ function route(){
   try{
     P=await loadPlayers();PM=Object.fromEntries(P.map(p=>[p.id,p]));
     try{const r=await fetch("values.json",{cache:"no-store"});if(r.ok)VJ=await r.json()}catch(e){}
+    try{const r=await fetch("salaries.json",{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&j.players)SAL=j}}catch(e){}
     app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
     getRedirectResult(auth).catch(e=>{if(e&&e.code)toast(tr(loginErr(e)))});
     addEventListener("hashchange",route);
